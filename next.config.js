@@ -43,6 +43,15 @@ module.exports = {
   output: 'standalone',
   images: { formats: ['image/avif', 'image/webp'] },
   poweredByHeader: false,
+  async redirects() {
+    return [
+      {
+        source: '/privacy-policy',
+        destination: '/privacy',
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       { source: '/(.*)', headers: securityHeaders },
