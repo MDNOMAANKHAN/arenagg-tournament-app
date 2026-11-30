@@ -1,7 +1,26 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
+const ADMIN_HOST = (process.env.ADMIN_HOST || 'panel.arenagg.live').trim().toLowerCase();
+const PUBLIC_HOST = 'arenagg.live';
+
 export async function proxy(req: NextRequest) {
+  const p = req.nextUrl.pathname;
+  const host = req.nextUrl.hostname.toLowerCase();
+  const isAdminPage = p === '/admin' || p.startsWith('/admin/');
+  const isAdminApi = p === '/api/admin' || p.startsWith('/api/admin/');
+  const isAdminPath = isAdminPage || isAdminApi;
+
+  // Admin pages and APIs are only served on the dedicated admin hostname.
+  // The hostname is a discovery-reduction layer, not a replacement for auth/MFA.
+  if (isAdminPath && host !== ADMIN_HOST) {
+    return new NextResponse(null, { status: 404 });
+  }
+  if (host === ADMIN_HOST && !isAdminPath) {
+    return NextResponse.redirect(new URL('https://' + PUBLIC_HOST + '/admin/login'));
+  }
+  if (!isAdminPath) return NextResponse.next();
+
   let res = NextResponse.next({ request: req });
 
   type CookieToSet = {
@@ -25,12 +44,11 @@ export async function proxy(req: NextRequest) {
     }
   );
 
-  const p = req.nextUrl.pathname;
   const isLoginPage = p === '/admin/login';
   const isMfaPage = p === '/admin/mfa';
 
   // Admin mutations are same-origin only to reduce cookie-based CSRF risk.
-  if (p.startsWith('/api/admin/') && !['GET', 'HEAD', 'OPTIONS'].includes(req.method.toUpperCase())) {
+  if (isAdminApi && !['GET', 'HEAD', 'OPTIONS'].includes(req.method.toUpperCase())) {
     const origin = req.headers.get('origin');
     try {
       if (!origin || new URL(origin).host.toLowerCase() !== req.nextUrl.host.toLowerCase()) {
@@ -48,7 +66,7 @@ export async function proxy(req: NextRequest) {
   if (isLoginPage && !user) return res;
 
   if (!user) {
-    if (p.startsWith('/api/')) {
+    if (isAdminApi) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     return NextResponse.redirect(new URL('/admin/login', req.url));
@@ -61,7 +79,7 @@ export async function proxy(req: NextRequest) {
     .maybeSingle();
 
   if (error || !admin) {
-    if (p.startsWith('/api/')) {
+    if (isAdminApi) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
     return NextResponse.redirect(new URL('/admin/login?denied=1', req.url));
@@ -87,7 +105,7 @@ export async function proxy(req: NextRequest) {
   }
 
   if (!mfaSatisfied) {
-    if (p.startsWith('/api/')) {
+    if (isAdminApi) {
       return NextResponse.json(
         { error: 'MFA_REQUIRED', message: 'Complete authenticator verification to continue.' },
         { status: 403 }
@@ -104,5 +122,7 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/api/admin/:path*'],
+  // Run on application routes so the dedicated hostname is constrained too.
+  // Static assets are excluded; public requests exit above without a Supabase call.
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js)).*)'],
 };
