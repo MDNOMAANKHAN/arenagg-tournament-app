@@ -21,7 +21,8 @@ export const metadata: Metadata = {
     description: "Discover community esports tournaments for Free Fire MAX, BGMI and Valorant in India. Check event details and published results."
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: ["/og-image.svg"],
     title: "Online Esports Tournaments India | ARENAGG",
     description: "Find online community esports tournaments for Free Fire MAX, BGMI and Valorant in India."
   }
