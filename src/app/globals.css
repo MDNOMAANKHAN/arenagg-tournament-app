@@ -1671,3 +1671,11 @@ body:has(#main-content) footer{background:linear-gradient(145deg,rgba(255,255,25
   .public-shell .arena-page { padding-top: 1.1rem; }
   .public-shell .arena-glass, .public-shell .arena-premium-card, .public-shell .arena-tournament { border-radius: 18px; }
 }
+
+
+/* Mobile conversion CTA: fixed above the device safe area without covering page content. */
+.mobile-tournament-cta { display: none; }
+@media (max-width: 640px) {
+  .mobile-tournament-cta { display: flex; position: fixed; z-index: 60; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); justify-content: center; align-items: center; min-height: 52px; border: 1px solid rgba(125,211,252,.45); border-radius: 16px; background: linear-gradient(135deg,#1479ed,#0865c8 58%,#0796c7); color: #fff; font-weight: 900; letter-spacing: .01em; box-shadow: 0 12px 32px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.22); }
+  .public-shell .arena-page { padding-bottom: 6rem; }
+}
