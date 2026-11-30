@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import PublicNavigation from "@/components/PublicNavigation";
 import PWAFeatures from "@/components/PWAFeatures";
+import MobileTournamentCTA from "@/components/MobileTournamentCTA";
 
 export default function SiteLayout({
   children,
@@ -41,6 +42,8 @@ export default function SiteLayout({
       <div id="main-content" tabIndex={-1} className="min-w-0 flex-1 outline-none">
         {children}
       </div>
+
+      <MobileTournamentCTA />
 
       <footer className="mt-auto shrink-0 border-t border-blue-200/10 bg-[#070f20] py-8 text-xs text-slate-400">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.2fr_1fr_1fr]">
