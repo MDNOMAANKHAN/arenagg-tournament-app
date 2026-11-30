@@ -17,7 +17,7 @@ export async function proxy(req: NextRequest) {
     return new NextResponse(null, { status: 404 });
   }
   if (host === ADMIN_HOST && !isAdminPath) {
-    return NextResponse.redirect(new URL('https://' + PUBLIC_HOST + '/admin/login'));
+    return NextResponse.redirect(new URL('https://' + PUBLIC_HOST + '/'));
   }
   if (!isAdminPath) return NextResponse.next();
 
