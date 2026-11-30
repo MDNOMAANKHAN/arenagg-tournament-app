@@ -3,8 +3,14 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Contact ARENAGG Support",
   description:
-    "Contact ARENAGG support about tournament information or registration assistance, or follow the official WhatsApp channel for community updates.",
-  keywords: ["ARENAGG contact", "esports tournament support", "gaming community support"],
+    "Contact ARENAGG support about tournament information or registration assistance. Based near Musarambagh Metro Station, Hyderabad, Telangana, India.",
+  keywords: [
+    "ARENAGG contact",
+    "esports tournament support",
+    "gaming community support",
+    "ARENAGG Hyderabad",
+    "esports near Musarambagh",
+  ],
   alternates: { canonical: "/contact" },
   openGraph: {
     type: "website",
@@ -38,7 +44,7 @@ export default function ContactPage() {
           </p>
         </header>
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <section className="arena-premium-card rounded-2xl border border-blue-300/15 bg-[#0b1424]/85 p-6 sm:p-8">
             <div className="text-3xl" aria-hidden="true">📞</div>
             <h2 className="mt-4 text-xl font-black text-white">Call us</h2>
@@ -69,6 +75,14 @@ export default function ContactPage() {
             >
               Join ARENAGG Channel <span aria-hidden="true">↗</span>
             </a>
+          </section>
+
+          <section className="arena-premium-card rounded-2xl border border-blue-300/15 bg-[#0b1424]/85 p-6 sm:p-8">
+            <div className="text-3xl" aria-hidden="true">📍</div>
+            <h2 className="mt-4 text-xl font-black text-white">Our Location</h2>
+            <p className="mt-2 text-sm leading-7 text-slate-400">
+              Near Musarambagh Metro Station, Hyderabad, Telangana, India.
+            </p>
           </section>
         </div>
 
