@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const ADMIN_HOST = (process.env.ADMIN_HOST || 'panel.arenagg.live').trim().toLowerCase();
+const ADMIN_HOST = (process.env.ADMIN_HOST || 'app.arenagg.live').trim().toLowerCase();
 const PUBLIC_HOST = 'arenagg.live';
 
 export async function proxy(req: NextRequest) {
