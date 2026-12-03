@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${siteUrl}/tournaments`, changeFrequency: "daily", priority: 0.9 },
     { url: `${siteUrl}/results`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${siteUrl}/about`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${siteUrl}/author/arenagg-editorial-team`, changeFrequency: "yearly", priority: 0.5 },
     { url: `${siteUrl}/contact`, changeFrequency: "yearly", priority: 0.4 },
     { url: `${siteUrl}/terms`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${siteUrl}/privacy`, changeFrequency: "yearly", priority: 0.2 },
