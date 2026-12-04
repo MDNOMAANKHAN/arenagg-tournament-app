@@ -58,7 +58,7 @@ export async function generateMetadata({
 export default async function TournamentPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) {
@@ -70,7 +70,7 @@ export default async function TournamentPage({
   const { data, error } = await sb
     .from('tournament_public')
     .select('*')
-    .eq('id', params.id)
+    .eq('id', id)
     .maybeSingle();
 
   if (error || !data) notFound();
