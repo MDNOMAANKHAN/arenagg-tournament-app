@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Breadcrumbs from "@/components/Breadcrumbs";
 import TournamentCard from '@/components/TournamentCard';
 import { supabaseServer } from '@/lib/supabase/server';
 import type { PublicTournament } from '@/lib/format';
@@ -93,6 +94,7 @@ export default async function TournamentsPage({ searchParams }: TournamentsPageP
         </div>
 
         <div className="relative z-10 mx-auto max-w-7xl">
+        <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Tournaments" }]} />
           <section className="relative mt-4 scroll-mt-24 pb-12">
             <div className="mb-8 flex flex-col justify-between gap-6 xl:flex-row xl:items-end">
               <div>
