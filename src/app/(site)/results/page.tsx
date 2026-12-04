@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { supabaseServer } from '@/lib/supabase/server';
 import { gameColor } from '@/lib/format';
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export const dynamic = 'force-dynamic';
 
@@ -71,6 +72,7 @@ export default async function Results() {
 
   return (
     <main className="wrap py-10 sm:py-14">
+        <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Results" }]} />
       <header className="mb-8">
         <div className="text-xs font-bold tracking-[0.2em] text-accd">
           OFFICIAL STANDINGS
