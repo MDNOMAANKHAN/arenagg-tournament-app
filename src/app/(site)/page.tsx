@@ -103,32 +103,24 @@ export default async function HomePage({ searchParams }: HomeProps) {
   // Existing Supabase data fetching — preserved
   const sb = await supabaseServer();
 
-  const { data: games } = await sb
-    .from("games")
-    .select("slug,name")
-    .order("name");
+  // Fetch independent public datasets concurrently to reduce server wait time.
+  const [{ data: games }, { data }] = await Promise.all([
+    sb.from("games").select("slug,name").order("name"),
+    sb
+      .from("tournament_public")
+      .select("*")
+      .eq("status", "open")
+      .gte("starts_at", new Date().toISOString())
+      .order("starts_at")
+      .limit(60),
+  ]);
 
-  // Only filter by a slug that actually exists, so a stale/typo'd ?game= link
-  // (e.g. ?game=freefire) still shows the full list instead of an empty page.
+  // Ignore stale/invalid game filters instead of rendering an empty result set.
   const gameSlugs = new Set((games ?? []).map((g) => g.slug));
-  const activeGame =
-    game && gameSlugs.has(game)
-      ? game
-      : "";
-
-  let q = sb
-    .from("tournament_public")
-    .select("*")
-    .eq("status", "open")
-    .gte("starts_at", new Date().toISOString())
-    .order("starts_at");
-
-  if (activeGame) {
-    q = q.eq("game_slug", activeGame);
-  }
-
-  const { data } = await q;
-  const ts = (data ?? []) as PublicTournament[];
+  const activeGame = game && gameSlugs.has(game) ? game : "";
+  const ts = ((data ?? []) as PublicTournament[]).filter(
+    (t) => !activeGame || t.game_slug === activeGame,
+  );
 
   const steps = [
     [
