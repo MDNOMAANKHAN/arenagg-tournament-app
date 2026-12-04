@@ -51,7 +51,7 @@ export async function generateMetadata({
     title,
     description,
     alternates: { canonical: `/tournaments/${data.id}` },
-    robots: { index: false, follow: true },
+    robots: { index: true, follow: true },
   };
 }
 
@@ -79,6 +79,15 @@ export default async function TournamentPage({
   const s = slotInfo(t);
   const publicStatusLabel = s.canRegister ? 'Registration open' : s.label;
   const c = gameColor(t.game_slug);
+  const breadcrumbStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://arenagg.live/" },
+      { "@type": "ListItem", position: 2, name: "Tournaments", item: "https://arenagg.live/tournaments" },
+      { "@type": "ListItem", position: 3, name: t.title, item: "https://arenagg.live/tournaments/" + t.id },
+    ],
+  };
 
   const [
     { data: matches },
@@ -126,11 +135,27 @@ export default async function TournamentPage({
       : 0;
 
   return (
-    <main className="min-h-screen w-full py-10 sm:py-14">
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbStructuredData).replace(/</g, "\\u003c"),
+        }}
+      />
+      <main className="min-h-screen w-full py-10 sm:py-14">
       <div className="mx-auto grid w-full max-w-7xl min-w-0 grid-cols-1 gap-7 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_330px] lg:px-8">
 
         {/* MAIN CONTENT */}
         <div className="min-w-0 space-y-7">
+          <nav aria-label="Breadcrumb" className="text-sm text-slate-400">
+            <ol className="flex flex-wrap items-center gap-2">
+              <li><Link href="/" className="transition hover:text-cyan-300">Home</Link></li>
+              <li aria-hidden="true">/</li>
+              <li><Link href="/tournaments" className="transition hover:text-cyan-300">Tournaments</Link></li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" className="text-cyan-200">{t.title}</li>
+            </ol>
+          </nav>
 
           {/* TOURNAMENT HEADER */}
           <section
@@ -539,6 +564,7 @@ export default async function TournamentPage({
           </section>
         </aside>
       </div>
-    </main>
+      </main>
+    </>
   );
 }
