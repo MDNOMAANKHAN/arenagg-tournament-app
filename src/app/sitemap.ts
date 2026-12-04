@@ -4,7 +4,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 const siteUrl = "https://arenagg.live";
 
 // Public, useful landing pages only. Private admin, API, registration and
-// individual event URLs are intentionally not listed in this static sitemap.
+// Public tournament detail URLs are added from the public tournament view.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = [
     { url: siteUrl, changeFrequency: "weekly", priority: 1 },
