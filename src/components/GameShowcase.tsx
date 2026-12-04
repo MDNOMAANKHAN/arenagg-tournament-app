@@ -48,7 +48,7 @@ export default function GameShowcase() {
           >
             <Image
               src={game.imageSrc}
-              alt=""
+              alt={`${game.name} esports game artwork`}
               fill
               quality={65}
               loading="lazy"
