@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 const siteUrl = "https://arenagg.live";
 const authorUrl = `${siteUrl}/author/arenagg-editorial-team`;
@@ -45,15 +46,7 @@ export default function AuthorPage() {
   return (
     <main className="arena-page relative min-h-screen overflow-hidden px-4 py-10 sm:px-8 sm:py-14">
       <div className="relative z-10 mx-auto max-w-4xl">
-        <nav aria-label="Breadcrumb" className="mb-6 text-sm text-slate-400">
-          <ol className="flex flex-wrap items-center gap-2">
-            <li><Link href="/" className="transition hover:text-cyan-300">Home</Link></li>
-            <li aria-hidden="true">/</li>
-            <li><Link href="/about" className="transition hover:text-cyan-300">About</Link></li>
-            <li aria-hidden="true">/</li>
-            <li aria-current="page" className="text-cyan-200">Editorial Team</li>
-          </ol>
-        </nav>
+        <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "About", href: "/about" }, { name: "Editorial Team" }]} />
 
         <section className="arena-premium-card rounded-3xl border border-blue-300/15 bg-[#0b1424]/80 p-7 shadow-xl shadow-blue-950/20 backdrop-blur-xl sm:p-12">
           <p className="text-xs font-black tracking-[0.3em] text-cyan-300">AUTHOR & PUBLISHER</p>

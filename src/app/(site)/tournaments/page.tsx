@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Breadcrumbs from "@/components/Breadcrumbs";
 import TournamentCard from '@/components/TournamentCard';
 import { supabaseServer } from '@/lib/supabase/server';
 import type { PublicTournament } from '@/lib/format';
@@ -35,23 +36,23 @@ type TournamentsPageProps = {
 export default async function TournamentsPage({ searchParams }: TournamentsPageProps) {
   const { game } = await searchParams;
   const sb = await supabaseServer();
-  const { data: games } = await sb.from('games').select('slug,name').order('name');
-  const gameSlugs = new Set((games ?? []).map((g) => g.slug));
-  const activeGame = game && gameSlugs.has(game)
-    ? game
-    : '';
-
-  // Upcoming competitions and live events only. Registration is fail-closed in its own flow.
+  // Fetch independent public datasets concurrently to reduce server wait time.
   const now = new Date().toISOString();
-  let q = sb
-    .from('tournament_public')
-    .select('*')
-    .in('status', ['open', 'closed', 'live'])
-    .or(`starts_at.gt.${now},status.eq.live`)
-    .order('starts_at');
-  if (activeGame) q = q.eq('game_slug', activeGame);
-  const { data } = await q;
-  const ts = (data ?? []) as PublicTournament[];
+  const [{ data: games }, { data }] = await Promise.all([
+    sb.from('games').select('slug,name').order('name'),
+    sb
+      .from('tournament_public')
+      .select('*')
+      .in('status', ['open', 'closed', 'live'])
+      .or(`starts_at.gt.${now},status.eq.live`)
+      .order('starts_at')
+      .limit(100),
+  ]);
+  const gameSlugs = new Set((games ?? []).map((g) => g.slug));
+  const activeGame = game && gameSlugs.has(game) ? game : '';
+  const ts = ((data ?? []) as PublicTournament[]).filter(
+    (t) => !activeGame || t.game_slug === activeGame,
+  );
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -93,6 +94,7 @@ export default async function TournamentsPage({ searchParams }: TournamentsPageP
         </div>
 
         <div className="relative z-10 mx-auto max-w-7xl">
+        <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Tournaments" }]} />
           <section className="relative mt-4 scroll-mt-24 pb-12">
             <div className="mb-8 flex flex-col justify-between gap-6 xl:flex-row xl:items-end">
               <div>

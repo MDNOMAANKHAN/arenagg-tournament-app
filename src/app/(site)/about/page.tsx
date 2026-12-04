@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export const metadata: Metadata = {
   title: "About ARENAGG | Online Esports Community in India",
@@ -24,6 +25,7 @@ export default function AboutPage() {
       </div>
 
       <div className="relative z-10 mx-auto max-w-5xl">
+        <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "About ARENAGG" }]} />
         <section className="arena-premium-card rounded-3xl border border-blue-300/15 bg-[#0b1424]/80 p-7 shadow-xl shadow-blue-950/20 backdrop-blur-xl sm:p-12">
           <p className="text-xs font-black tracking-[0.3em] text-cyan-300">WHO WE ARE</p>
           <h1 className="mt-4 text-4xl font-black tracking-tight text-white sm:text-6xl">

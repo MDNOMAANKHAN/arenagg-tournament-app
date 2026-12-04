@@ -1,11 +1,14 @@
 import type { MetadataRoute } from "next";
+import { supabaseServer } from "@/lib/supabase/server";
 
 const siteUrl = "https://arenagg.live";
 
+export const dynamic = "force-dynamic";
+
 // Public, useful landing pages only. Private admin, API, registration and
-// individual event URLs are intentionally not listed in this static sitemap.
-export default function sitemap(): MetadataRoute.Sitemap {
-  return [
+// Public tournament detail URLs are added from the public tournament view.
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const staticPages: MetadataRoute.Sitemap = [
     { url: siteUrl, changeFrequency: "weekly", priority: 1 },
     { url: `${siteUrl}/tournaments`, changeFrequency: "daily", priority: 0.9 },
     { url: `${siteUrl}/results`, changeFrequency: "weekly", priority: 0.8 },
@@ -15,4 +18,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${siteUrl}/terms`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${siteUrl}/privacy`, changeFrequency: "yearly", priority: 0.2 },
   ];
+
+  // Add only public tournaments that are not drafts or cancelled.
+  const { data } = await (await supabaseServer())
+    .from("tournament_public")
+    .select("id,status");
+
+  const tournamentPages: MetadataRoute.Sitemap = (data ?? [])
+    .filter((t) => t.status !== "draft" && t.status !== "cancelled")
+    .map((t) => ({
+      url: `${siteUrl}/tournaments/${t.id}`,
+      changeFrequency: "daily",
+      priority: 0.8,
+    }));
+
+  return [...staticPages, ...tournamentPages];
 }

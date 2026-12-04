@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export const metadata: Metadata = {
   title: "Contact ARENAGG Support",
@@ -33,6 +34,7 @@ export default function ContactPage() {
       </div>
 
       <div className="relative z-10 mx-auto max-w-4xl">
+        <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Contact" }]} />
         <header className="mb-8">
           <p className="text-xs font-black tracking-[0.3em] text-cyan-300">WE'RE HERE TO HELP</p>
           <h1 className="mt-3 text-4xl font-black tracking-tight text-white sm:text-6xl">
