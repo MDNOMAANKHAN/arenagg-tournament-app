@@ -3,6 +3,8 @@ import { supabaseServer } from "@/lib/supabase/server";
 
 const siteUrl = "https://arenagg.live";
 
+export const dynamic = "force-dynamic";
+
 // Public, useful landing pages only. Private admin, API, registration and
 // Public tournament detail URLs are added from the public tournament view.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
