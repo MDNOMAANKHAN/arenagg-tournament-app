@@ -39,6 +39,11 @@ const privateHeaders = [
   { key: 'Cache-Control', value: 'no-store, max-age=0' },
 ];
 
+const pwaControlHeaders = [
+  { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+  { key: 'CDN-Cache-Control', value: 'no-store' },
+];
+
 module.exports = {
   output: 'standalone',
   images: { formats: ['image/avif', 'image/webp'] },
@@ -55,6 +60,8 @@ module.exports = {
   async headers() {
     return [
       { source: '/(.*)', headers: securityHeaders },
+      { source: '/sw.js', headers: pwaControlHeaders },
+      { source: '/offline.html', headers: pwaControlHeaders },
       { source: '/admin/:path*', headers: privateHeaders },
       { source: '/api/admin/:path*', headers: privateHeaders },
       { source: '/register/:path*', headers: privateHeaders },
