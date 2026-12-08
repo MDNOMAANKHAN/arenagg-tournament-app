@@ -116,11 +116,14 @@ export default async function HomePage({ searchParams }: HomeProps) {
       ? game
       : "";
 
+  // Match the public /tournaments listing so both pages show the same
+  // upcoming and live events, including events whose registration is closed.
+  const now = new Date().toISOString();
   let q = sb
     .from("tournament_public")
     .select("*")
-    .eq("status", "open")
-    .gte("starts_at", new Date().toISOString())
+    .in("status", ["open", "closed", "live"])
+    .or(`starts_at.gt.${now},status.eq.live`)
     .order("starts_at");
 
   if (activeGame) {
