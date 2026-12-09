@@ -66,6 +66,12 @@ export default function AboutPage() {
           </Link>
         </section>
 
+        <section className="mt-8 rounded-2xl border border-cyan-300/15 bg-[#0b1424]/80 p-6 sm:p-8">
+          <h2 className="text-xl font-black text-white">Player guides and tournament resources</h2>
+          <p className="mt-3 text-sm leading-7 text-slate-300">Explore practical guides for Free Fire MAX, BGMI and Valorant community tournaments, including team requirements, event rules, registration checks and match-day preparation.</p>
+          <Link href="/guides" className="arena-glass-button mt-5 inline-flex">Explore player guides <span aria-hidden="true">→</span></Link>
+        </section>
+
         <p className="mt-8 text-xs leading-6 text-slate-500">
           ARENAGG is an independent community platform and is not affiliated
           with or endorsed by the publishers of the games featured.
