@@ -4,6 +4,8 @@ import Link from "next/link";
 const guides = {
   "free-fire-max": {
     game: "Free Fire MAX",
+    officialUrl: "https://ff.garena.com/?lang=en&region=IND",
+    officialLabel: "Garena Free Fire official website",
     title: "Free Fire MAX Tournaments in India: Player Guide",
     description: "A practical guide to finding Free Fire MAX community tournaments in India, checking squad formats, understanding registration requirements and preparing before match day.",
     intro: "Community tournaments give Free Fire MAX players a structured way to compete with a squad. Event formats, eligibility, room details and entry requirements can differ, so always use the live event listing as the final source of truth.",
@@ -22,6 +24,8 @@ const guides = {
   },
   "bgmi": {
     game: "BGMI",
+    officialUrl: "https://www.battlegroundsmobileindia.com/en/",
+    officialLabel: "BATTLEGROUNDS MOBILE INDIA official website",
     title: "BGMI Tournaments in India: Registration and Team Guide",
     description: "Learn how to evaluate BGMI community tournaments in India, check team rules and schedules, prepare your roster and follow published standings.",
     intro: "BGMI community competitions can use different team sizes, match structures and eligibility rules. Before committing to an event, read its current details carefully and make sure the whole roster understands the organiser's instructions.",
@@ -40,6 +44,8 @@ const guides = {
   },
   "valorant": {
     game: "Valorant",
+    officialUrl: "https://playvalorant.com/en-us/",
+    officialLabel: "VALORANT official website",
     title: "Valorant Community Tournaments in India: Team Guide",
     description: "A practical guide to finding Valorant community tournaments in India, checking roster and eligibility rules, preparing a team and following event updates.",
     intro: "Valorant community events may differ in team format, eligibility, match settings and scheduling. Use each event's published rules as the authority and confirm that every player on your roster can meet the requirements.",
@@ -89,6 +95,7 @@ export default async function GameGuidePage({ params }: { params: Promise<{ game
     mainEntityOfPage: url,
     author: { "@type": "Organization", name: "ARENAGG Editorial Team", url: "https://arenagg.live/author/arenagg-editorial-team" },
     publisher: { "@type": "Organization", name: "ARENAGG", url: "https://arenagg.live" },
+    dateModified: "2026-12-09",
     inLanguage: "en-IN"
   };
   return <main className="arena-page min-h-screen px-4 py-12 sm:px-8">
@@ -98,11 +105,16 @@ export default async function GameGuidePage({ params }: { params: Promise<{ game
       <header className="arena-premium-card rounded-3xl border border-blue-300/15 bg-[#0b1424]/80 p-7 sm:p-10">
         <p className="text-xs font-black tracking-[0.25em] text-cyan-300">ARENAGG PLAYER GUIDE</p>
         <h1 className="mt-4 text-3xl font-black text-white sm:text-5xl">{guide.title}</h1>
-        <p className="mt-5 text-base leading-8 text-slate-300">{guide.intro}</p>
+        <p className="mt-5 text-base leading-8 text-slate-300">{guide.intro}</p>\n        <p className="mt-3 text-xs text-slate-400">Published by ARENAGG Editorial Team · Updated 9 December 2026</p>
       </header>
       <div className="mt-8 space-y-6">
         {guide.sections.map(([heading, body]) => <section key={heading} className="arena-premium-card rounded-2xl border border-blue-300/10 bg-[#0b1424]/70 p-6 sm:p-8"><h2 className="text-xl font-extrabold text-white">{heading}</h2><p className="mt-3 leading-8 text-slate-300">{body}</p></section>)}
       </div>
+      <section className="mt-8 rounded-2xl border border-blue-300/15 bg-[#0b1424]/80 p-6">
+        <h2 className="text-xl font-black text-white">Official game information</h2>
+        <p className="mt-2 leading-7 text-slate-300">Check the game's official website for current announcements and game information. These links are provided as references; ARENAGG is an independent community platform and is not endorsed by the publisher.</p>
+        <a href={guide.officialUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex font-bold text-cyan-300">{guide.officialLabel} ↗</a>
+      </section>
       <section className="mt-8 rounded-2xl border border-cyan-300/20 bg-cyan-400/[0.05] p-6">
         <h2 className="text-xl font-black text-white">Explore live ARENAGG tournaments</h2>
         <p className="mt-2 leading-7 text-slate-300">Event availability, dates, fees and registration status can change. Always confirm the current details on the live listing.</p>
