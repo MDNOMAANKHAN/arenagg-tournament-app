@@ -33,11 +33,11 @@ const structuredData = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Online Esports Tournaments in India | ARENAGG",
-    template: "%s | ARENAGG",
+    default: "Free Fire MAX, BGMI & Valorant Tournaments | ARENAGG",
+    template: "%s",
   },
   description:
-    "Join online community esports tournaments in India for Free Fire MAX, BGMI and Valorant. Browse events, formats, rules, entry fees and published results on ARENAGG.",
+    "Find Indian community tournaments for Free Fire MAX, BGMI and Valorant. Check event formats, rules, registration and results.",
   keywords: [
     "online esports tournaments India",
     "online gaming tournaments India",
