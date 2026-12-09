@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Esports Tournament Guides for Indian Players",
-  description: "Practical guides for Free Fire MAX, BGMI and Valorant community tournaments in India. Learn how to check event rules, team requirements, registration and results.",
+  title: "Esports Tournament Guides | ARENAGG",
+  description: "Player guides for Free Fire MAX, BGMI and Valorant tournaments: team checks, registration, event rules and match-day preparation.",
   alternates: { canonical: "/guides" },
   openGraph: { type: "website", url: "/guides", title: "Esports Tournament Guides | ARENAGG", description: "Player guides for Free Fire MAX, BGMI and Valorant community tournaments in India." }
 };
