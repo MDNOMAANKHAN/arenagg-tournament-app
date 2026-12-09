@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Contact ARENAGG Support",
   description:
-    "Contact ARENAGG support about tournament information or registration assistance. Based near Musarambagh Metro Station, Hyderabad, Telangana, India.",
+    "Contact ARENAGG in Hyderabad for tournament questions, registration support, official updates and privacy-related requests.",
   keywords: [
     "ARENAGG contact",
     "esports tournament support",
@@ -91,6 +91,13 @@ export default function ContactPage() {
           this website. Do not send payments to other users or unverified
           numbers.
         </p>
+
+        <section className="mt-8 rounded-2xl border border-blue-300/15 bg-[#0b1424]/80 p-6 sm:p-8">
+          <h2 className="text-xl font-black text-white">What to include in a support request</h2>
+          <p className="mt-3 text-sm leading-7 text-slate-300">For a tournament question, mention the event title, game, scheduled date and the part of the rules you need help understanding. For a registration issue, include your registration ID and team name so the organiser can locate the correct entry. Explain what happened and when; share only information needed to investigate the issue.</p>
+          <p className="mt-3 text-sm leading-7 text-slate-300">Do not send passwords, one-time passwords, UPI PINs, card PINs or banking credentials. Do not post payment screenshots or private player details in public groups. If payment verification is required, follow only the secure instructions provided by the organiser for that event.</p>
+          <p className="mt-3 text-sm leading-7 text-slate-300">For data access, correction or deletion requests, use the <a className="font-semibold text-cyan-300" href="/privacy-request">Privacy Request page</a>. For event participation information, read the <a className="font-semibold text-cyan-300" href="/faq">FAQ</a> and the individual tournament rules. Response times may vary depending on the request and event schedule.</p>
+        </section>
       </div>
     </main>
   );
