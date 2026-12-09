@@ -21,16 +21,27 @@ const baseMetadata: Metadata = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const sb = await supabaseServer();
-  const { data: published, error } = await sb
-    .from('results_public')
-    .select('tournament_id')
-    .limit(1);
+  const { data: completed, error: completedError } = await sb
+    .from('tournament_public')
+    .select('id')
+    .eq('status', 'completed');
+  const completedIds = (completed ?? []).map((t) => t.id);
+  let hasPublishedResults = false;
+
+  if (!completedError && completedIds.length > 0) {
+    const { data: published, error: resultsError } = await sb
+      .from('results_public')
+      .select('tournament_id')
+      .in('tournament_id', completedIds)
+      .limit(1);
+    hasPublishedResults = !resultsError && Boolean(published?.length);
+  }
 
   // Keep an empty archive available to visitors, but do not ask search engines
-  // to index it until at least one public result has actually been released.
+  // to index it until verified standings for a completed event are public.
   return {
     ...baseMetadata,
-    robots: { index: !error && Boolean(published?.length), follow: true },
+    robots: { index: hasPublishedResults, follow: true },
   };
 }
 
