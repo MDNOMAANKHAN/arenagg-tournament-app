@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "About ARENAGG | Online Esports Community in India",
+  title: "About ARENAGG | Esports Community",
   description:
-    "Learn about ARENAGG, an online community esports platform in India for discovering Free Fire MAX, BGMI and Valorant tournaments and published competition results.",
+    "Learn how ARENAGG helps players discover independent Free Fire MAX, BGMI and Valorant community tournaments.",
   keywords: ["ARENAGG esports community", "online gaming community India", "community esports India", "gaming tournaments India", "Free Fire MAX", "BGMI", "Valorant"],
   alternates: { canonical: "/about" },
   openGraph: {
@@ -69,7 +69,7 @@ export default function AboutPage() {
         <section className="mt-8 rounded-2xl border border-cyan-300/15 bg-[#0b1424]/80 p-6 sm:p-8">
           <h2 className="text-xl font-black text-white">Player guides and tournament resources</h2>
           <p className="mt-3 text-sm leading-7 text-slate-300">Explore practical guides for Free Fire MAX, BGMI and Valorant community tournaments, including team requirements, event rules, registration checks and match-day preparation.</p>
-          <Link href="/guides" className="arena-glass-button mt-5 inline-flex">Explore player guides <span aria-hidden="true">→</span></Link>
+          <Link href="/guides" className="arena-glass-button mt-5 inline-flex">Explore player guides <span aria-hidden="true">→</span></Link>\n          <Link href="/research" className="ml-3 mt-5 inline-flex font-bold text-cyan-300">Event data &amp; methodology →</Link>
         </section>
 
         <p className="mt-8 text-xs leading-6 text-slate-500">
