@@ -10,21 +10,36 @@ import type { PublicTournament } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Online Esports Tournaments India | Free Fire MAX, BGMI & Valorant",
-  description: "Join online community esports tournaments in India for Free Fire MAX, BGMI and Valorant. Browse event dates, formats, rules, entry fees and published results on ARENAGG.",
-  keywords: ["online esports tournaments India", "online gaming tournaments India", "Free Fire MAX tournament India", "BGMI tournament India", "Valorant tournaments India", "community esports tournaments", "mobile gaming competitions India", "esports tournament registration", "ARENAGG"],
+  title: "Free Fire MAX, BGMI & Valorant Tournaments in India | ARENAGG",
+  description:
+    "Discover Free Fire MAX, BGMI and Valorant tournaments in India on ARENAGG. Explore gaming competitions, tournament details, registration information and published results.",
+  keywords: [
+    "Free Fire MAX tournaments India",
+    "Free Fire MAX esports tournaments",
+    "BGMI tournaments India",
+    "Valorant tournaments India",
+    "online gaming tournaments India",
+    "esports tournaments India",
+    "mobile esports competitions",
+    "Free Fire custom room tournaments",
+    "gaming tournament registration",
+    "community esports India",
+    "ARENAGG",
+  ],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     url: "/",
-    title: "Online Esports Tournaments India | ARENAGG",
-    description: "Discover community esports tournaments for Free Fire MAX, BGMI and Valorant in India. Check event details and published results."
+    title: "Free Fire MAX, BGMI & Valorant Tournaments in India | ARENAGG",
+    description:
+      "Discover Free Fire MAX, BGMI and Valorant tournaments in India on ARENAGG. Explore gaming competitions, event details and published results.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Online Esports Tournaments India | ARENAGG",
-    description: "Find online community esports tournaments for Free Fire MAX, BGMI and Valorant in India."
-  }
+    title: "Free Fire MAX, BGMI & Valorant Tournaments in India | ARENAGG",
+    description:
+      "Explore Free Fire MAX, BGMI and Valorant tournaments in India on ARENAGG, including event details and published results.",
+  },
 };
 
 const homepageFaqs = [
@@ -73,12 +88,12 @@ const homepageFaqStructuredData = {
       "@type": "WebPage",
       "@id": "https://arenagg.live/#homepage",
       url: "https://arenagg.live/",
-      name: "Online Esports Tournaments in India | ARENAGG",
-      description: "Discover online community esports tournaments in India for Free Fire MAX, BGMI and Valorant, and view published results.",
+      name: "Free Fire MAX, BGMI & Valorant Tournaments in India | ARENAGG",
+      description: "Discover Free Fire MAX, BGMI and Valorant tournaments in India on ARENAGG. Explore gaming competitions, tournament details, registration information and published results.",
       inLanguage: "en-IN",
       isPartOf: { "@id": "https://arenagg.live/#website" },
       about: { "@id": "https://arenagg.live/#organization" },
-      keywords: ["online esports tournaments India", "online gaming tournaments India", "Free Fire MAX tournaments", "BGMI tournaments", "Valorant tournaments", "community esports", "ARENAGG"],
+      keywords: ["Free Fire MAX tournaments India", "Free Fire MAX esports tournaments", "BGMI tournaments India", "Valorant tournaments India", "online gaming tournaments India", "esports tournaments India", "mobile esports competitions", "community esports India", "ARENAGG"],
     },
     {
       "@type": "FAQPage",
@@ -433,6 +448,7 @@ export default async function HomePage({ searchParams }: HomeProps) {
           </div>
           <nav aria-label="Explore ARENAGG" className="mt-6 flex flex-wrap gap-3">
             <Link href="/tournaments" className="arena-glass-button arena-glass-secondary rounded-xl">Browse tournaments</Link>
+            <Link href="/guides" className="arena-glass-button arena-glass-secondary rounded-xl">Player guides</Link>
             <Link href="/results" className="arena-glass-button arena-glass-secondary rounded-xl">View results</Link>
             <Link href="/about" className="arena-glass-button arena-glass-secondary rounded-xl">About ARENAGG</Link>
             <Link href="/contact" className="arena-glass-button arena-glass-secondary rounded-xl">Contact</Link>
