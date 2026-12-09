@@ -7,7 +7,7 @@ const guides = {
     officialUrl: "https://ff.garena.com/?lang=en&region=IND",
     officialLabel: "Garena Free Fire official website",
     title: "Free Fire MAX Tournaments in India: Player Guide",
-    description: "A practical guide to finding Free Fire MAX community tournaments in India, checking squad formats, understanding registration requirements and preparing before match day.",
+    description: "Check Free Fire MAX tournament formats, squad requirements, registration details and match-day preparation in India.",
     intro: "Community tournaments give Free Fire MAX players a structured way to compete with a squad. Event formats, eligibility, room details and entry requirements can differ, so always use the live event listing as the final source of truth.",
     sections: [
       ["How to find a suitable tournament", "Start with the ARENAGG tournament listing and check that the event is specifically for Free Fire MAX. Read the event title, format, team size, schedule, eligibility and current registration status before making plans."],
@@ -27,7 +27,7 @@ const guides = {
     officialUrl: "https://www.battlegroundsmobileindia.com/en/",
     officialLabel: "BATTLEGROUNDS MOBILE INDIA official website",
     title: "BGMI Tournaments in India: Registration and Team Guide",
-    description: "Learn how to evaluate BGMI community tournaments in India, check team rules and schedules, prepare your roster and follow published standings.",
+    description: "Check BGMI tournament team rules, schedules, registration steps and match-day preparation in India.",
     intro: "BGMI community competitions can use different team sizes, match structures and eligibility rules. Before committing to an event, read its current details carefully and make sure the whole roster understands the organiser's instructions.",
     sections: [
       ["Find the right BGMI event", "Use the ARENAGG tournament listing to identify events marked for BGMI. Compare the published date, start time, team format, registration status and event rules rather than assuming every competition follows the same format."],
@@ -47,7 +47,7 @@ const guides = {
     officialUrl: "https://playvalorant.com/en-us/",
     officialLabel: "VALORANT official website",
     title: "Valorant Community Tournaments in India: Team Guide",
-    description: "A practical guide to finding Valorant community tournaments in India, checking roster and eligibility rules, preparing a team and following event updates.",
+    description: "Check Valorant tournament team eligibility, event rules, registration and match preparation in India.",
     intro: "Valorant community events may differ in team format, eligibility, match settings and scheduling. Use each event's published rules as the authority and confirm that every player on your roster can meet the requirements.",
     sections: [
       ["Discover current events", "Browse the ARENAGG tournament listing and look for events specifically marked for Valorant. Check the event date, time, registration status, format and organiser's rules before joining."],
@@ -75,7 +75,7 @@ export async function generateMetadata({ params }: { params: Promise<{ game: str
   if (!(game in guides)) return { title: "Gaming Tournament Guides" };
   const guide = guides[game as Slug];
   return {
-    title: guide.title,
+    title: `${guide.game} Tournaments in India | ARENAGG`,
     description: guide.description,
     alternates: { canonical: `/guides/${game}` },
     openGraph: { type: "article", title: guide.title, description: guide.description, url: `/guides/${game}` },
