@@ -433,6 +433,7 @@ export default async function HomePage({ searchParams }: HomeProps) {
           </div>
           <nav aria-label="Explore ARENAGG" className="mt-6 flex flex-wrap gap-3">
             <Link href="/tournaments" className="arena-glass-button arena-glass-secondary rounded-xl">Browse tournaments</Link>
+            <Link href="/guides" className="arena-glass-button arena-glass-secondary rounded-xl">Player guides</Link>
             <Link href="/results" className="arena-glass-button arena-glass-secondary rounded-xl">View results</Link>
             <Link href="/about" className="arena-glass-button arena-glass-secondary rounded-xl">About ARENAGG</Link>
             <Link href="/contact" className="arena-glass-button arena-glass-secondary rounded-xl">Contact</Link>
