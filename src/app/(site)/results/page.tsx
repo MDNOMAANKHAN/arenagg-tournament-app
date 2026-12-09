@@ -4,7 +4,7 @@ import { gameColor } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Esports Tournament Results, Rankings & Standings',
   description:
     'See published online esports tournament results, team rankings, placements, points and kills from ARENAGG Free Fire MAX, BGMI and Valorant competitions.',
@@ -18,6 +18,21 @@ export const metadata: Metadata = {
     url: '/results',
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const sb = await supabaseServer();
+  const { data: published, error } = await sb
+    .from('results_public')
+    .select('tournament_id')
+    .limit(1);
+
+  // Keep an empty archive available to visitors, but do not ask search engines
+  // to index it until at least one public result has actually been released.
+  return {
+    ...baseMetadata,
+    robots: { index: !error && Boolean(published?.length), follow: true },
+  };
+}
 
 type PublicResult = {
   tournament_id: string;
