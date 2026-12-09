@@ -7,7 +7,7 @@ import type { PublicTournament } from '@/lib/format';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Online Tournaments for Free Fire MAX, BGMI & Valorant',
+  title: 'Online Esports Tournaments in India | ARENAGG',
   description:
     'Browse online gaming tournaments in India for Free Fire MAX, BGMI and Valorant. Check dates, team formats, entry fees, rules and whether registration is open.',
   keywords: ['Free Fire MAX online tournaments India', 'BGMI online tournaments India', 'Valorant community tournaments', 'online gaming tournaments India', 'online esports competitions', 'community esports tournaments', 'tournament registration India'],
@@ -166,6 +166,28 @@ export default async function TournamentsPage({ searchParams }: TournamentsPageP
                 )}
               </div>
             )}
+          </section>
+
+          <section className="mb-12 grid gap-5 rounded-2xl border border-blue-300/15 bg-[#0b1424]/80 p-6 sm:grid-cols-2 sm:p-8">
+            <div>
+              <h2 className="text-xl font-black text-white">How to choose a tournament</h2>
+              <p className="mt-3 text-sm leading-7 text-slate-300">Compare the game, match format, team size, eligibility, schedule and registration status on the individual event page. Do not assume two events use the same rules or roster requirements.</p>
+              <p className="mt-3 text-sm leading-7 text-slate-300">If an event has an entry fee, confirm the amount, payment recipient, refund conditions and prize terms on the live event page before paying. Save your registration acknowledgement and transaction reference.</p>
+            </div>
+            <div>
+              <h2 className="text-xl font-black text-white">Before you register</h2>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-slate-300">
+                <li>Check that the event is currently open and the date suits your team.</li>
+                <li>Confirm every player's eligibility and the permitted roster size.</li>
+                <li>Read the match, fair-play, cancellation and dispute rules.</li>
+                <li>Use only the registration and payment instructions published on ARENAGG.</li>
+                <li>Never share passwords, OTPs, UPI PINs or banking credentials.</li>
+              </ul>
+              <div className="mt-4 flex flex-wrap gap-4 text-sm font-bold">
+                <Link href="/guides" className="text-cyan-300">Read player guides →</Link>
+                <Link href="/faq" className="text-cyan-300">Registration FAQs →</Link>
+              </div>
+            </div>
           </section>
         </div>
       </main>
