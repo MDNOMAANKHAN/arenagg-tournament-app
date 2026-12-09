@@ -12,6 +12,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${siteUrl}/guides/free-fire-max`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${siteUrl}/guides/bgmi`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${siteUrl}/guides/valorant`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${siteUrl}/faq`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${siteUrl}/research`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${siteUrl}/results`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${siteUrl}/about`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${siteUrl}/author/arenagg-editorial-team`, changeFrequency: "yearly", priority: 0.5 },
