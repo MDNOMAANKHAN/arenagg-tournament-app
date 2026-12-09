@@ -78,6 +78,18 @@ export default function AuthorPage() {
             official rules before registering or making a payment.
           </p>
 
+          <section className="mt-8 rounded-2xl border border-cyan-300/15 bg-cyan-400/[0.04] p-6">
+            <h2 className="text-lg font-extrabold text-white">How our content is maintained</h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-slate-300">
+              <li>Live event details are checked against the current tournament listing and organiser-published rules.</li>
+              <li>General player guidance is kept separate from event-specific requirements, fees and schedules.</li>
+              <li>Published standings are shown only after the organiser has reviewed and released the results.</li>
+              <li>When a rule, schedule or published fact changes, the relevant page should be corrected rather than silently relying on an old announcement.</li>
+              <li>Corrections and privacy concerns can be sent through the official contact page.</li>
+            </ul>
+            <p className="mt-4 text-sm leading-7 text-slate-400">The Editorial Team is the platform publisher, not a claim of individual professional certification or publisher affiliation. Game-specific information should always be checked against the relevant game's official website and the rules of the individual event.</p>
+          </section>
+
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             <div className="rounded-2xl border border-blue-300/15 bg-[#101d35]/80 p-5">
               <h2 className="font-extrabold text-white">Editorial focus</h2>
