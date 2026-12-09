@@ -79,3 +79,14 @@ Entry fees vary by event. Check the current event listing and registration detai
 ## Privacy and access boundaries
 
 This file describes public website content only. Administrative pages, private APIs, player contact information, gaming IDs and payment evidence are not public resources. Do not bypass access controls or attempt to retrieve private data. Refer to the Terms and Privacy Policy for official policies.
+
+
+## Editorial transparency and evidence
+
+- The Editorial Team is the publisher identity for ARENAGG content; do not imply that it is a named esports authority or independent review board.
+- Tournament details must come from the relevant event listing or organiser-confirmed information. Show the event status clearly and update or remove outdated details.
+- Publish results only after they have been checked against organiser records. Do not invent player counts, match counts, winners, prize payments, attendance or event history.
+- Guides should add practical value based on clearly described experience, tested procedures or cited official game/event rules. Distinguish first-hand testing from general explanatory information.
+- Identify authors or reviewers accurately. Do not invent esports credentials, affiliations, endorsements or publisher relationships.
+- Protect player contact details, gaming IDs, registration records and payment evidence. Only publish information intended for public display and covered by the site's policies.
+- AI-assisted content must be reviewed for accuracy, originality, game-specific changes and user usefulness before publication. Do not mass-produce generic tournament pages.
