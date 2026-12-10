@@ -187,7 +187,7 @@ create index if not exists platform_audit_events_created_idx on public.platform_
 
 -- Keep aggregate standings derived from published official results only.
 create or replace function public.refresh_team_season_standing(p_tournament_id uuid, p_registration_id uuid)
-returns void language plpgsql security invoker set search_path = ''
+returns void language plpgsql security definer set search_path = ''
 as $$
 declare
   v_team uuid;
@@ -199,6 +199,17 @@ begin
   where r.id = p_registration_id and r.tournament_id = p_tournament_id;
 
   if v_team is null or v_season is null then return; end if;
+
+  if not exists (
+    select 1 from public.tournament_results tr
+    join public.registrations r on r.id = tr.registration_id
+    join public.tournament_seasons ts on ts.tournament_id = tr.tournament_id
+    where r.team_id = v_team and ts.season_id = v_season
+      and tr.published = true and r.status = 'approved'
+  ) then
+    delete from public.leaderboard_entries where season_id = v_season and team_id = v_team;
+    return;
+  end if;
 
   insert into public.leaderboard_entries(season_id,team_id,tournaments_played,wins,points,kills,updated_at)
   select v_season, v_team,
@@ -222,7 +233,7 @@ end;
 $$;
 
 create or replace function public.on_official_result_change()
-returns trigger language plpgsql security invoker set search_path = ''
+returns trigger language plpgsql security definer set search_path = ''
 as $$
 begin
   perform public.refresh_team_season_standing(new.tournament_id,new.registration_id);
@@ -233,8 +244,10 @@ $$;
 drop trigger if exists trg_refresh_team_season_standing on public.tournament_results;
 create trigger trg_refresh_team_season_standing
 after insert or update of placement,points,kills,published on public.tournament_results
-for each row when (new.published = true)
+for each row
 execute function public.on_official_result_change();
+revoke all on function public.refresh_team_season_standing(uuid,uuid) from public,anon,authenticated;
+revoke all on function public.on_official_result_change() from public,anon,authenticated;
 
 -- All new exposed tables are RLS protected. Direct public access is deliberately
 -- limited to explicitly public read models and self-owned player data.
@@ -258,8 +271,10 @@ revoke all on public.player_profiles,public.player_game_accounts,public.teams,pu
 
 grant select,insert,update on public.player_profiles to authenticated;
 grant select,insert,update,delete on public.player_game_accounts to authenticated;
-grant select,insert,update,delete on public.teams,public.team_members to authenticated;
-grant select,insert on public.registration_claims to authenticated;
+grant select,insert,update,delete on public.teams to authenticated;
+grant select,insert on public.team_members to authenticated;
+grant select on public.team_members to anon;
+-- Guest-registration claim records are created only by a future verified server-side claim flow.
 grant select on public.seasons,public.tournament_seasons,public.leaderboard_entries to anon,authenticated;
 grant select,insert,update on public.result_submissions,public.tournament_disputes to authenticated;
 grant select on public.achievements,public.announcements to anon,authenticated;
@@ -271,19 +286,21 @@ create policy player_profile_public_read on public.player_profiles for select to
 create policy player_profile_self_insert on public.player_profiles for insert to authenticated with check (user_id = (select auth.uid()));
 create policy player_profile_self_update on public.player_profiles for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy player_game_accounts_owner on public.player_game_accounts for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
-create policy teams_public_read on public.teams for select to anon,authenticated using (is_public = true or created_by = (select auth.uid()) or exists (select 1 from public.team_members tm where tm.team_id = id and tm.user_id = (select auth.uid()) and tm.status = 'active'));
+create policy teams_public_read on public.teams for select to anon,authenticated using (is_public = true or created_by = (select auth.uid()));
 create policy teams_member_create on public.teams for insert to authenticated with check (created_by = (select auth.uid()));
-create policy teams_captain_update on public.teams for update to authenticated using (created_by = (select auth.uid()) or exists (select 1 from public.team_members tm where tm.team_id = id and tm.user_id = (select auth.uid()) and tm.role = 'captain' and tm.status = 'active')) with check (created_by = (select auth.uid()) or exists (select 1 from public.team_members tm where tm.team_id = id and tm.user_id = (select auth.uid()) and tm.role = 'captain' and tm.status = 'active'));
+create policy teams_creator_update on public.teams for update to authenticated using (created_by = (select auth.uid())) with check (created_by = (select auth.uid()));
 create policy teams_admin_all on public.teams for all to authenticated using (public.is_admin()) with check (public.is_admin());
-create policy team_members_self_or_admin_read on public.team_members for select to authenticated using (user_id = (select auth.uid()) or public.is_admin() or exists (select 1 from public.team_members mine where mine.team_id = team_id and mine.user_id = (select auth.uid()) and mine.status = 'active'));
-create policy team_members_captain_manage on public.team_members for all to authenticated using (public.is_admin() or exists (select 1 from public.team_members mine where mine.team_id = team_id and mine.user_id = (select auth.uid()) and mine.role = 'captain' and mine.status = 'active')) with check (public.is_admin() or exists (select 1 from public.team_members mine where mine.team_id = team_id and mine.user_id = (select auth.uid()) and mine.role = 'captain' and mine.status = 'active'));
+create policy team_members_public_roster on public.team_members for select to anon,authenticated using (status = 'active' and exists (select 1 from public.teams t where t.id = team_members.team_id and t.is_public = true));
+create policy team_members_self_read on public.team_members for select to authenticated using (user_id = (select auth.uid()) or public.is_admin());
+create policy team_members_creator_add_captain on public.team_members for insert to authenticated with check (user_id = (select auth.uid()) and role = 'captain' and status = 'active' and exists (select 1 from public.teams t where t.id = team_members.team_id and t.created_by = (select auth.uid())));
+create policy team_members_admin_manage on public.team_members for all to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy registration_claims_self_read on public.registration_claims for select to authenticated using (user_id = (select auth.uid()));
 create policy seasons_public_read on public.seasons for select to anon,authenticated using (status <> 'archived');
 create policy seasons_admin_manage on public.seasons for all to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy tournament_seasons_public_read on public.tournament_seasons for select to anon,authenticated using (true);
 create policy tournament_seasons_admin_manage on public.tournament_seasons for all to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy result_submissions_admin_read on public.result_submissions for select to authenticated using (public.is_admin());
-create policy result_submissions_player_insert on public.result_submissions for insert to authenticated with check (submitted_by = (select auth.uid()) and exists (select 1 from public.registration_members rm where rm.registration_id = registration_id and rm.player_user_id = (select auth.uid())));
+create policy result_submissions_player_insert on public.result_submissions for insert to authenticated with check (submitted_by = (select auth.uid()) and exists (select 1 from public.registration_members rm where rm.registration_id = result_submissions.registration_id and rm.player_user_id = (select auth.uid())));
 create policy result_submissions_admin_update on public.result_submissions for update to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy disputes_player_read on public.tournament_disputes for select to authenticated using (opened_by = (select auth.uid()) or public.is_admin());
 create policy disputes_player_insert on public.tournament_disputes for insert to authenticated with check (opened_by = (select auth.uid()));
@@ -292,8 +309,8 @@ create policy achievements_public_verified on public.achievements for select to 
 create policy achievements_admin_manage on public.achievements for all to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy announcements_published_read on public.announcements for select to anon,authenticated using (status = 'published' or public.is_admin());
 create policy announcements_admin_manage on public.announcements for all to authenticated using (public.is_admin()) with check (public.is_admin());
-create policy prizes_finance_admin_read on public.prize_distributions for select to authenticated using (public.is_admin());
-create policy prizes_finance_admin_write on public.prize_distributions for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy prizes_finance_super_admin_read on public.prize_distributions for select to authenticated using (public.is_super_admin());
+create policy prizes_finance_super_admin_write on public.prize_distributions for all to authenticated using (public.is_super_admin()) with check (public.is_super_admin());
 create policy audit_admin_read on public.platform_audit_events for select to authenticated using (public.is_admin());
 create policy leaderboard_public_read on public.leaderboard_entries for select to anon,authenticated using (true);
 create policy leaderboard_admin_write on public.leaderboard_entries for all to authenticated using (public.is_admin()) with check (public.is_admin());
@@ -301,7 +318,7 @@ create policy leaderboard_admin_write on public.leaderboard_entries for all to a
 -- Public views expose only intentionally public fields; private game handles,
 -- registration contacts, payment evidence, payout references and audit metadata stay private.
 create or replace view public.player_profiles_public with (security_invoker = true) as
-select username,display_name,bio,avatar_url,region,created_at
+select user_id,username,display_name,bio,avatar_url,region,created_at
 from public.player_profiles where is_public = true;
 grant select on public.player_profiles_public to anon,authenticated;
 
@@ -325,5 +342,34 @@ join public.teams t on t.id=le.team_id and t.is_public=true
 join public.games g on g.id=t.game_id;
 grant select on public.leaderboards_public to anon,authenticated;
 
--- Audit is intentionally append-only for ordinary application users.
+-- Append-only audit trail populated by database triggers; client roles cannot forge or edit events.
 revoke insert,update,delete on public.platform_audit_events from anon,authenticated;
+create schema if not exists private;
+revoke all on schema private from public,anon,authenticated;
+create or replace function private.capture_platform_audit()
+returns trigger language plpgsql security definer set search_path = ''
+as $
+declare v_id text; v_summary text; v_action text;
+begin
+  v_action := lower(tg_op);
+  if tg_op = 'DELETE' then
+    v_id := old.id::text;
+    v_summary := tg_table_name || ' deleted';
+  else
+    v_id := new.id::text;
+    v_summary := tg_table_name || ' ' || v_action;
+  end if;
+  insert into public.platform_audit_events(actor_id,action,entity_type,entity_id,summary)
+  values (auth.uid(),v_action,tg_table_name,v_id,v_summary);
+  if tg_op = 'DELETE' then return old; else return new; end if;
+end;
+$;
+revoke all on function private.capture_platform_audit() from public,anon,authenticated;
+do $
+declare t text;
+begin
+  foreach t in array array['teams','seasons','result_submissions','tournament_disputes','achievements','announcements','prize_distributions'] loop
+    execute format('drop trigger if exists trg_audit_%I on public.%I',t,t);
+    execute format('create trigger trg_audit_%I after insert or update or delete on public.%I for each row execute function private.capture_platform_audit()',t,t);
+  end loop;
+end $;
