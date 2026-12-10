@@ -51,11 +51,6 @@ module.exports = {
   async redirects() {
     return [
       {
-        source: '/',
-        destination: '/login',
-        permanent: false,
-      },
-      {
         source: '/privacy-policy',
         destination: '/privacy',
         permanent: true,
