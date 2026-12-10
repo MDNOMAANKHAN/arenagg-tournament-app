@@ -95,3 +95,13 @@ export async function updatePrizeStatus(form: FormData) {
   if(error) redirect('/admin/platform?error=prize-status-save');
   revalidatePath('/admin/platform'); redirect('/admin/platform?notice=prize-status-updated');
 }
+
+export async function createResultSubmission(form: FormData) {
+  const admin=await getAdmin(); if(!admin) redirect('/admin/login?denied=1');
+  const tournament_id=value(form,'tournament_id'), registration_id=value(form,'registration_id');
+  const placement=Number(value(form,'placement')), points=Number(value(form,'points')||0), kills=Number(value(form,'kills')||0);
+  if(!tournament_id||!registration_id||!Number.isInteger(placement)||placement<1||!Number.isInteger(points)||points<0||!Number.isInteger(kills)||kills<0) redirect('/admin/platform?error=result-entry');
+  const {error}=await admin.sb.from('result_submissions').insert({tournament_id,registration_id,placement,points,kills,status:'pending',submitted_by:admin.user.id,notes:'Entered by organizer for verification workflow.'});
+  if(error) redirect('/admin/platform?error=result-entry-save');
+  revalidatePath('/admin/platform'); redirect('/admin/platform?notice=result-queued');
+}
