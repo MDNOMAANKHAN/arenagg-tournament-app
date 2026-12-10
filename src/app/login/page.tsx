@@ -4,7 +4,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 
 export const metadata = {
   title: 'Player Login | ARENAGG',
-  description: 'Sign in with Google or explore ARENAGG as a guest.',
+  description: 'Sign in with Google or email, or explore ARENAGG as a guest.',
   robots: { index: false, follow: false },
 };
 
@@ -13,7 +13,7 @@ export default async function PlayerLoginPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (user) {
     const { data: profile } = await supabase.from('player_profiles').select('user_id').eq('user_id', user.id).maybeSingle();
-    redirect(profile ? '/' : '/player/setup');
+    redirect(profile ? '/player' : '/player/setup');
   }
   return (
     <main className="relative flex min-h-[75vh] w-full items-center justify-center overflow-hidden bg-[#050b18] px-4 py-12 text-white sm:px-6">
@@ -22,10 +22,10 @@ export default async function PlayerLoginPage() {
         <div className="mb-6 text-center">
           <p className="text-xs font-black uppercase tracking-[0.3em] text-cyan-300">Player Portal</p>
           <h1 className="mt-3 text-3xl font-black tracking-tight">Your game. Your <span className="text-cyan-300">profile.</span></h1>
-          <p className="mt-2 text-sm leading-6 text-slate-400">Use Google once to create or access your player account, or continue as a guest to browse public tournaments and pages.</p>
+          <p className="mt-2 text-sm leading-6 text-slate-400">Sign in with Google or email to create or access your player account. You can also browse public tournaments as a guest.</p>
         </div>
         <PlayerAuthForm />
-        <p className="mt-5 text-center text-xs text-slate-500">Public pages are available to guests. Google sign-in is required only for player features and tournament registration.</p>
+        <p className="mt-5 text-center text-xs text-slate-500">New players complete a short profile before accessing Player Space, squad creation or tournament registration.</p>
       </div>
     </main>
   );
