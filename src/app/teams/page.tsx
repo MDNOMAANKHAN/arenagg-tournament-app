@@ -1,0 +1,10 @@
+import Link from 'next/link';
+import { supabaseServer } from '@/lib/supabase/server';
+export const dynamic='force-dynamic';
+export const metadata={title:'Esports Teams | ARENAGG',description:'Discover community teams competing on ARENAGG.'};
+export default async function TeamsPage(){
+ const sb=await supabaseServer(); const {data:teams,error}=await sb.from('teams_public').select('id,slug,name,description,game_id,created_at').order('created_at',{ascending:false}).limit(60);
+ const ids=(teams??[]).map(t=>t.game_id); const {data:games}=ids.length?await sb.from('games').select('id,name').in('id',ids):{data:[]};
+ const gameMap=new Map((games??[]).map(g=>[g.id,g.name]));
+ return <main className="wrap py-10 sm:py-14"><header className="mb-8"><p className="text-xs font-black tracking-[.2em] text-accd">COMMUNITY SQUADS</p><h1 className="mt-2 text-3xl font-black sm:text-4xl">Teams</h1><p className="mt-3 max-w-2xl text-sm text-muted">Find teams and discover the players competing across ARENAGG.</p></header>{error?<section className="card text-sm text-muted">Team pages are being prepared. Please check back after the platform database migration is applied.</section>:teams?.length?<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{teams.map(team=><article key={team.id} className="card"><p className="text-[10px] font-black tracking-widest text-accd">{gameMap.get(team.game_id)||'ESPORTS'}</p><h2 className="mt-2 text-xl font-black">{team.name}</h2><p className="mt-2 min-h-12 text-sm text-muted">{team.description||'Community esports team.'}</p><Link href={'/teams/'+team.slug} className="mt-4 inline-flex text-sm font-bold text-cyan-300">View team →</Link></article>)}</div>:<section className="card py-12 text-center"><h2 className="text-lg font-bold">No public teams yet</h2><p className="mt-2 text-sm text-muted">Create your player account and start the first squad.</p><Link href="/login" className="mt-4 inline-flex rounded-xl bg-cyan-500 px-5 py-3 font-bold text-slate-950">Player login</Link></section>}</main>;
+}
