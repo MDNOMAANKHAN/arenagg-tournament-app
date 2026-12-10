@@ -10,9 +10,9 @@ import type { PublicTournament } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Free Fire MAX, BGMI & Valorant Tournaments in India | ARENAGG",
+  title: "Free Fire MAX, BGMI & Valorant Tournaments | ARENAGG",
   description:
-    "Discover Free Fire MAX, BGMI and Valorant tournaments in India on ARENAGG. Explore gaming competitions, tournament details, registration information and published results.",
+    "Find Free Fire MAX, BGMI and Valorant tournaments in India on ARENAGG. Check dates, formats, entry fees, rules and published results.",
   keywords: [
     "Free Fire MAX tournaments India",
     "Free Fire MAX esports tournaments",
@@ -30,15 +30,15 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: "/",
-    title: "Free Fire MAX, BGMI & Valorant Tournaments in India | ARENAGG",
+    title: "Free Fire MAX, BGMI & Valorant Tournaments | ARENAGG",
     description:
-      "Discover Free Fire MAX, BGMI and Valorant tournaments in India on ARENAGG. Explore gaming competitions, event details and published results.",
+      "Find Free Fire MAX, BGMI and Valorant tournaments in India on ARENAGG. Check dates, formats, entry fees, rules and published results.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free Fire MAX, BGMI & Valorant Tournaments in India | ARENAGG",
+    title: "Free Fire MAX, BGMI & Valorant Tournaments | ARENAGG",
     description:
-      "Explore Free Fire MAX, BGMI and Valorant tournaments in India on ARENAGG, including event details and published results.",
+      "Explore Free Fire MAX, BGMI and Valorant tournaments in India. Check event details and published results on ARENAGG.",
   },
 };
 
@@ -88,8 +88,8 @@ const homepageFaqStructuredData = {
       "@type": "WebPage",
       "@id": "https://arenagg.live/#homepage",
       url: "https://arenagg.live/",
-      name: "Free Fire MAX, BGMI & Valorant Tournaments in India | ARENAGG",
-      description: "Discover Free Fire MAX, BGMI and Valorant tournaments in India on ARENAGG. Explore gaming competitions, tournament details, registration information and published results.",
+      name: "Free Fire MAX, BGMI & Valorant Tournaments | ARENAGG",
+      description: "Find Free Fire MAX, BGMI and Valorant tournaments in India on ARENAGG. Check dates, formats, entry fees, rules and published results.",
       inLanguage: "en-IN",
       isPartOf: { "@id": "https://arenagg.live/#website" },
       about: { "@id": "https://arenagg.live/#organization" },
