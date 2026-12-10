@@ -16,8 +16,8 @@ create table if not exists public.player_game_profiles (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (user_id, game_id),
-  unique (game_id, lower(game_uid))
-);
+ );
+create unique index if not exists player_game_profiles_game_uid_unique on public.player_game_profiles(game_id, lower(game_uid));
 
 create table if not exists public.player_squads (
   id uuid primary key default gen_random_uuid(),
@@ -34,9 +34,9 @@ create table if not exists public.player_squad_members (
   player_name text not null check (char_length(player_name) between 2 and 40),
   game_username text not null check (char_length(game_username) between 2 and 40),
   game_uid text not null check (char_length(game_uid) between 3 and 40),
-  created_at timestamptz not null default now(),
-  unique (squad_id, lower(game_uid))
+  created_at timestamptz not null default now()
 );
+create unique index if not exists player_squad_members_uid_unique on public.player_squad_members(squad_id, lower(game_uid));
 
 create index if not exists player_game_profiles_user_idx on public.player_game_profiles(user_id);
 create index if not exists player_squads_owner_idx on public.player_squads(owner_id);
