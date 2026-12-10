@@ -15,7 +15,7 @@ export default function CreateTeamForm({ userId, games }: { userId: string; game
     const name=String(data.get('name')||'').trim();
     const game_id=String(data.get('game_id')||'');
     const description=String(data.get('description')||'').trim();
-    const teammateUids=String(data.get('teammate_uids')||'').split(/[\\n,;]+/).map(x=>x.trim()).filter(Boolean);
+    const teammateUids=String(data.get('teammate_uids')||'').split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);
     const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,32);
     if(name.length<2||!game_id||slug.length<3){setError('Enter a squad name of at least 2 characters and choose a game.');setBusy(false);return;}
     if(teammateUids.length>9){setError('Add up to 9 teammate UIDs at a time.');setBusy(false);return;}
