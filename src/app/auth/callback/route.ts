@@ -24,5 +24,8 @@ export async function GET(request: Request) {
     .from('player_profiles').select('user_id').eq('user_id', user.id).maybeSingle();
 
   if (profileError) return NextResponse.redirect(new URL('/login?error=profile-check', url.origin));
-  return NextResponse.redirect(new URL(profile ? '/' : '/player/setup', url.origin));
+  if (profile) return NextResponse.redirect(new URL(safeNext || '/', url.origin));
+  const setupUrl = new URL('/player/setup', url.origin);
+  if (safeNext) setupUrl.searchParams.set('next', safeNext);
+  return NextResponse.redirect(setupUrl);
 }
