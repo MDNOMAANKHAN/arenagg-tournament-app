@@ -4,12 +4,18 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabaseBrowser } from '@/lib/supabase/client';
 
-export default function PlayerAuthForm() {
+export default function PlayerAuthForm({ next = '/player' }: { next?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+
+  const callbackUrl = () => {
+    const callback = new URL('/auth/callback', window.location.origin);
+    callback.searchParams.set('next', next);
+    return callback.toString();
+  };
 
   async function signInWithGoogle() {
     if (busy) return;
@@ -19,7 +25,7 @@ export default function PlayerAuthForm() {
     try {
       const { error: authError } = await supabaseBrowser().auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: `${window.location.origin}/auth/callback` },
+        options: { redirectTo: callbackUrl() },
       });
       if (authError) throw authError;
     } catch (cause) {
@@ -43,12 +49,12 @@ export default function PlayerAuthForm() {
       const { error: authError } = await supabaseBrowser().auth.signInWithOtp({
         email: normalizedEmail,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          emailRedirectTo: callbackUrl(),
           shouldCreateUser: true,
         },
       });
       if (authError) throw authError;
-      setMessage('Check your inbox. We sent you a secure sign-in link. Open it on this device to continue to your player profile.');
+      setMessage('Check your inbox. We sent you a secure sign-in link. Open it on this device to continue.');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Email sign-in is unavailable. Please try again.');
     } finally {
@@ -57,7 +63,7 @@ export default function PlayerAuthForm() {
   }
 
   function continueAsGuest() {
-    router.replace('/');
+    router.replace('/tournaments');
     router.refresh();
   }
 
@@ -88,7 +94,7 @@ export default function PlayerAuthForm() {
       <button type="button" onClick={continueAsGuest} disabled={busy} className="w-full rounded-xl border border-cyan-300/30 bg-cyan-300/[0.06] px-5 py-3.5 text-sm font-black text-cyan-200 transition hover:border-cyan-200 hover:bg-cyan-300/10 disabled:opacity-60">
         Continue as guest
       </button>
-      <p className="mt-3 text-center text-xs leading-5 text-slate-500">Guests can browse public pages. Sign in before creating a player profile, creating a squad, or registering for a tournament.</p>
+      <p className="mt-3 text-center text-xs leading-5 text-slate-500">Guests can browse all public pages and tournaments. Sign in only when you choose to register or use player features.</p>
     </section>
   );
 }
