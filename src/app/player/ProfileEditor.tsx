@@ -48,6 +48,14 @@ export default function ProfileEditor({ userId, profile, completionRedirect, gam
       const base = display_name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 15) || 'player';
       username = (base + '_' + userId.replace(/-/g, '').slice(0, 7)).slice(0, 24);
     }
+    if (onboarding) {
+      const { error: gameError } = await sb.from('player_game_accounts').upsert({
+        user_id: userId, game_id, game_handle, game_uid,
+        verification_status: 'unverified', verified_at: null
+      }, { onConflict: 'user_id,game_id' });
+      if (gameError) { setError(gameError.code === '23505' ? 'This game UID is already linked to another player.' : 'Could not save your game details: ' + gameError.message); setBusy(false); return; }
+    }
+
     const { error: saveError } = await sb.from('player_profiles').upsert({
       user_id: userId, username, display_name, bio, region, avatar_url,
       is_public: onboarding ? false : (form.get('is_public') === 'on'),
@@ -56,11 +64,6 @@ export default function ProfileEditor({ userId, profile, completionRedirect, gam
     if (saveError) { setError(saveError.code === '23505' ? 'That player username is already taken.' : saveError.message); setBusy(false); return; }
 
     if (onboarding) {
-      const { error: gameError } = await sb.from('player_game_accounts').upsert({
-        user_id: userId, game_id, game_handle, game_uid,
-        verification_status: 'unverified', verified_at: null
-      }, { onConflict: 'user_id,game_id' });
-      if (gameError) { setError('Your profile was saved, but game details could not be saved: ' + gameError.message); setBusy(false); return; }
       router.replace(completionRedirect || '/');
       router.refresh();
     } else {
