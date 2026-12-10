@@ -60,6 +60,7 @@ export async function createPrize(form: FormData) {
   if(admin.role!=='super_admin') redirect('/admin/platform?error=finance-access');
   const tournament_id=value(form,'tournament_id'), registration_id=value(form,'registration_id'), amount=Number(value(form,'amount')), currency=value(form,'currency')||'INR';
   if(!tournament_id||!Number.isFinite(amount)||amount<=0||!['INR','USD','GBP','EUR'].includes(currency)) redirect('/admin/platform?error=prize');
+  if(registration_id){const {data:registration}=await admin.sb.from('registrations').select('id').eq('id',registration_id).eq('tournament_id',tournament_id).maybeSingle();if(!registration) redirect('/admin/platform?error=prize-registration-mismatch');}
   const {error}=await admin.sb.from('prize_distributions').insert({tournament_id,registration_id:registration_id||null,amount,currency,status:'planned',internal_note:value(form,'internal_note'),approved_by:admin.user.id});
   if(error) redirect('/admin/platform?error=prize-save');
   revalidatePath('/admin/platform'); redirect('/admin/platform?notice=prize-added');
@@ -89,6 +90,9 @@ export async function updatePrizeStatus(form: FormData) {
   const id=value(form,'id'), status=value(form,'status'), payout_reference=value(form,'payout_reference');
   if(!id||!['approved','processing','paid','failed','cancelled'].includes(status)) redirect('/admin/platform?error=prize-status');
   if(status==='paid'&&payout_reference.length<4) redirect('/admin/platform?error=payout-reference');
+  const {data:current}=await admin.sb.from('prize_distributions').select('status').eq('id',id).maybeSingle();
+  const allowed:Record<string,string[]>={planned:['approved','cancelled'],approved:['processing','cancelled','failed'],processing:['paid','failed'],paid:[],failed:['processing'],cancelled:[]};
+  if(!current||!allowed[current.status]?.includes(status)) redirect('/admin/platform?error=invalid-prize-transition');
   const patch:Record<string,unknown>={status};
   if(status==='paid'){patch.payout_reference=payout_reference;patch.paid_by=admin.user.id;patch.paid_at=new Date().toISOString();}
   const {error}=await admin.sb.from('prize_distributions').update(patch).eq('id',id);
@@ -101,6 +105,8 @@ export async function createResultSubmission(form: FormData) {
   const tournament_id=value(form,'tournament_id'), registration_id=value(form,'registration_id');
   const placement=Number(value(form,'placement')), points=Number(value(form,'points')||0), kills=Number(value(form,'kills')||0);
   if(!tournament_id||!registration_id||!Number.isInteger(placement)||placement<1||!Number.isInteger(points)||points<0||!Number.isInteger(kills)||kills<0) redirect('/admin/platform?error=result-entry');
+  const {data:registration}=await admin.sb.from('registrations').select('id').eq('id',registration_id).eq('tournament_id',tournament_id).eq('status','approved').maybeSingle();
+  if(!registration) redirect('/admin/platform?error=registration-tournament-mismatch');
   const {error}=await admin.sb.from('result_submissions').insert({tournament_id,registration_id,placement,points,kills,status:'pending',submitted_by:admin.user.id,notes:'Entered by organizer for verification workflow.'});
   if(error) redirect('/admin/platform?error=result-entry-save');
   revalidatePath('/admin/platform'); redirect('/admin/platform?notice=result-queued');
