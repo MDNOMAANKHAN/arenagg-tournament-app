@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import Link from 'next/link';
 import { supabaseServer } from '@/lib/supabase/server';
 import PlayerProfileForm from '@/components/PlayerProfileForm';
 
@@ -33,6 +34,13 @@ export default async function PlayerProfilePage() {
           initialGameProfiles={gameProfiles ?? []}
           userId={user.id}
         />
+        <section className="card flex flex-wrap items-center justify-between gap-4 border border-cyan-300/15 p-5">
+          <div>
+            <h2 className="font-bold text-white">Squad setup (optional)</h2>
+            <p className="mt-1 text-sm text-muted">Add your squad name and teammates on a separate page.</p>
+          </div>
+          <Link href="/player/squad/new" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-cyan-300/30 px-4 text-sm font-bold text-cyan-200 hover:bg-cyan-300/10">Create a squad</Link>
+        </section>
       </div>
     </main>
   );
