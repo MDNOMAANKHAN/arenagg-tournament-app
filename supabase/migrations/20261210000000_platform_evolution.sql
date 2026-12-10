@@ -49,6 +49,14 @@ create table if not exists public.team_members (
 
 alter table public.registrations add column if not exists team_id uuid references public.teams(id) on delete set null;
 alter table public.registration_members add column if not exists player_user_id uuid references auth.users(id) on delete set null;
+do $ begin
+  if not exists (select 1 from pg_constraint where conname='registrations_id_tournament_unique') then
+    alter table public.registrations add constraint registrations_id_tournament_unique unique (id,tournament_id);
+  end if;
+  if not exists (select 1 from pg_constraint where conname='result_submissions_registration_tournament_fkey') then
+    alter table public.result_submissions add constraint result_submissions_registration_tournament_fkey foreign key (registration_id,tournament_id) references public.registrations(id,tournament_id) on delete cascade;
+  end if;
+end $;
 
 create table if not exists public.registration_claims (
   id uuid primary key default gen_random_uuid(),
@@ -297,6 +305,8 @@ create policy teams_admin_all on public.teams for all to authenticated using (pu
 create policy team_members_public_roster on public.team_members for select to anon,authenticated using (status = 'active' and exists (select 1 from public.teams t where t.id = team_members.team_id and t.is_public = true));
 create policy team_members_self_read on public.team_members for select to authenticated using (user_id = (select auth.uid()) or public.is_admin());
 create policy team_members_creator_add_captain on public.team_members for insert to authenticated with check (user_id = (select auth.uid()) and role = 'captain' and status = 'active' and exists (select 1 from public.teams t where t.id = team_members.team_id and t.created_by = (select auth.uid())));
+create policy team_members_creator_invite on public.team_members for insert to authenticated with check (status = 'invited' and role in ('player','substitute') and exists (select 1 from public.teams t where t.id = team_members.team_id and t.created_by = (select auth.uid())));
+create policy team_members_accept_invite on public.team_members for update to authenticated using (user_id = (select auth.uid()) and status = 'invited') with check (user_id = (select auth.uid()) and status in ('active','left') and role in ('player','substitute'));
 create policy team_members_admin_manage on public.team_members for all to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy registration_claims_self_read on public.registration_claims for select to authenticated using (user_id = (select auth.uid()));
 create policy seasons_public_read on public.seasons for select to anon,authenticated using (status <> 'archived');
