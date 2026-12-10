@@ -2,13 +2,11 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import { supabaseBrowser } from '@/lib/supabase/client';
 
 export default function PlayerLoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const params = useSearchParams();
 
   async function signIn() {
     setBusy(true);
@@ -34,7 +32,6 @@ export default function PlayerLoginPage() {
           <h1 className="mt-3 text-3xl font-black text-white">Sign in to ARENAGG</h1>
           <p className="mt-3 text-sm leading-6 text-muted">Create a player profile, save your game IDs and manage an optional squad. An account is not required to enter a tournament.</p>
         </div>
-        {params.get('error') === 'auth_callback' && <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-sm text-rose-200">Sign-in could not be completed. Please try again.</p>}
         {error && <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-sm text-rose-200">{error}</p>}
         <button type="button" onClick={signIn} disabled={busy} className="flex min-h-12 items-center justify-center gap-3 rounded-xl bg-white px-4 font-bold text-slate-900 transition hover:bg-slate-200 disabled:opacity-60">
           <span aria-hidden="true" className="text-lg font-black">G</span>
