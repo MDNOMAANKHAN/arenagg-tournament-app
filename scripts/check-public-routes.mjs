@@ -55,8 +55,11 @@ for (const file of publicFiles.filter((name) => /\.(tsx|ts|jsx|js)$/.test(name))
 
 const sitemapFile = path.join(appRoot, "sitemap.ts");
 const sitemap = await readFile(sitemapFile, "utf8");
-const sitemapPaths = [...sitemap.matchAll(/\$\{siteUrl\}(\/[^'`"]*)?/g)]
-  .map((match) => (match[1] || "/").replace(/\/$/, "") || "/");
+const sitemapPaths = [
+  ...(/url:\s*siteUrl/.test(sitemap) ? ["/"] : []),
+  ...[...sitemap.matchAll(/\$\{siteUrl\}(\/[^'`"]*)?/g)]
+    .map((match) => (match[1] || "/").replace(/\/$/, "") || "/"),
+];
 const privatePrefixes = ["/admin", "/api", "/register", "/registration", "/track", "/privacy-request"];
 
 for (const route of sitemapPaths) {
