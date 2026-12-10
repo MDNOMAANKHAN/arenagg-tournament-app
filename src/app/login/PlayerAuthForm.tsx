@@ -30,13 +30,13 @@ export default function PlayerAuthForm() {
         const { error: authError } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: `${window.location.origin}/player` },
+          options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/player` },
         });
         if (authError) throw authError;
         setMessage('Account request received. Check your email to confirm your address before signing in.');
       } else if (mode === 'reset') {
         const { error: authError } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/login`,
+          redirectTo: `${window.location.origin}/auth/callback?next=/auth/update-password`,
         });
         if (authError) throw authError;
         setMessage('If an account exists for that email, a password-reset link will be sent.');
