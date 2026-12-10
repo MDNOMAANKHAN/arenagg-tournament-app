@@ -52,9 +52,12 @@ export default function PlayerAuthForm() {
         if (authError) throw authError;
         setMessage('If an account exists for that email, a password-reset link will be sent.');
       } else {
-        const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
+        const { data: authData, error: authError } = await supabase.auth.signInWithPassword({ email, password });
         if (authError) throw authError;
-        router.replace('/');
+        const { data: profile, error: profileError } = await supabase
+          .from('player_profiles').select('user_id').eq('user_id', authData.user.id).maybeSingle();
+        if (profileError) throw profileError;
+        router.replace(profile ? '/' : '/player/setup');
         router.refresh();
       }
     } catch (cause) {
