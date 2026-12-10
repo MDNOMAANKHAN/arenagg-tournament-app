@@ -64,3 +64,34 @@ export async function createPrize(form: FormData) {
   if(error) redirect('/admin/platform?error=prize-save');
   revalidatePath('/admin/platform'); redirect('/admin/platform?notice=prize-added');
 }
+
+export async function createAchievement(form: FormData) {
+  const admin=await getAdmin(); if(!admin) redirect('/admin/login?denied=1');
+  const title=value(form,'title'), description=value(form,'description'), user_id=value(form,'user_id'), team_id=value(form,'team_id'), tournament_id=value(form,'tournament_id');
+  if(title.length<3||(!user_id&&!team_id)) redirect('/admin/platform?error=achievement');
+  const {error}=await admin.sb.from('achievements').insert({title,description,user_id:user_id||null,team_id:team_id||null,tournament_id:tournament_id||null,status:'pending'});
+  if(error) redirect('/admin/platform?error=achievement-save');
+  revalidatePath('/admin/platform'); redirect('/admin/platform?notice=achievement-created');
+}
+
+export async function verifyAchievement(form: FormData) {
+  const admin=await getAdmin(); if(!admin) redirect('/admin/login?denied=1');
+  const id=value(form,'id');
+  if(!id) redirect('/admin/platform?error=achievement');
+  const {error}=await admin.sb.from('achievements').update({status:'verified',verified_by:admin.user.id,verified_at:new Date().toISOString()}).eq('id',id);
+  if(error) redirect('/admin/platform?error=achievement-verify');
+  revalidatePath('/admin/platform'); revalidatePath('/player'); redirect('/admin/platform?notice=achievement-verified');
+}
+
+export async function updatePrizeStatus(form: FormData) {
+  const admin=await getAdmin(); if(!admin) redirect('/admin/login?denied=1');
+  if(admin.role!=='super_admin') redirect('/admin/platform?error=finance-access');
+  const id=value(form,'id'), status=value(form,'status'), payout_reference=value(form,'payout_reference');
+  if(!id||!['approved','processing','paid','failed','cancelled'].includes(status)) redirect('/admin/platform?error=prize-status');
+  if(status==='paid'&&payout_reference.length<4) redirect('/admin/platform?error=payout-reference');
+  const patch:Record<string,unknown>={status};
+  if(status==='paid'){patch.payout_reference=payout_reference;patch.paid_by=admin.user.id;patch.paid_at=new Date().toISOString();}
+  const {error}=await admin.sb.from('prize_distributions').update(patch).eq('id',id);
+  if(error) redirect('/admin/platform?error=prize-status-save');
+  revalidatePath('/admin/platform'); redirect('/admin/platform?notice=prize-status-updated');
+}
