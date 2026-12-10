@@ -348,7 +348,7 @@ create schema if not exists private;
 revoke all on schema private from public,anon,authenticated;
 create or replace function private.capture_platform_audit()
 returns trigger language plpgsql security definer set search_path = ''
-as $
+as $audit$
 declare v_id text; v_summary text; v_action text;
 begin
   v_action := lower(tg_op);
@@ -363,13 +363,13 @@ begin
   values (auth.uid(),v_action,tg_table_name,v_id,v_summary);
   if tg_op = 'DELETE' then return old; else return new; end if;
 end;
-$;
+$audit$;
 revoke all on function private.capture_platform_audit() from public,anon,authenticated;
-do $
+do $block$
 declare t text;
 begin
   foreach t in array array['teams','seasons','result_submissions','tournament_disputes','achievements','announcements','prize_distributions'] loop
     execute format('drop trigger if exists trg_audit_%I on public.%I',t,t);
     execute format('create trigger trg_audit_%I after insert or update or delete on public.%I for each row execute function private.capture_platform_audit()',t,t);
   end loop;
-end $;
+end $block$;
