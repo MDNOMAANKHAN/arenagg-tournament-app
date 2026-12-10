@@ -3,7 +3,6 @@
 
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import UPIPayment from './UPIPayment';
 
 export default function RegisterForm({
@@ -178,7 +177,7 @@ export default function RegisterForm({
           </h2>
 
           <p className="mt-2 text-center text-sm leading-6 text-slate-400">
-            Complete the details below to reserve your {t.team_size === 1 ? 'solo player slot' : 'team slot'}. Your registration ID will be shown after submission.
+            No account is required. Enter the details below to reserve your {t.team_size === 1 ? 'solo player slot' : 'team slot'}. Your registration ID will be shown after submission.
           </p>
           <p className="mt-3 text-center text-xs leading-6 text-cyan-200/80">No account or player profile is required. Register as a guest using the details below, or <Link href={`/login?next=${encodeURIComponent(`/player/setup?next=${encodeURIComponent(`/register/${t.id}`)}`)}`} className="font-bold text-cyan-300 underline underline-offset-4 hover:text-white">create a player profile</Link> if you want player features and a personal profile.</p>
 
