@@ -11,7 +11,7 @@ export default async function PlayerSetupPage({ searchParams }: { searchParams: 
   const safeNext = requestedNext?.startsWith('/') && !requestedNext.startsWith('//') && !requestedNext.startsWith('/player/setup') && !requestedNext.startsWith('/auth') ? requestedNext : null;
   const supabase = await supabaseServer();
   const { data: { user }, error } = await supabase.auth.getUser();
-  if (error || !user) redirect('/login');
+  if (error || !user) redirect(`/login?next=${encodeURIComponent(safeNext || '/player')}`);
   const [{ data: profile, error: profileError }, { data: games, error: gamesError }] = await Promise.all([
     supabase.from('player_profiles').select('username,display_name,bio,region,avatar_url,is_public').eq('user_id', user.id).maybeSingle(),
     supabase.from('games').select('id,name').order('name')
