@@ -14,11 +14,11 @@ export default async function PlayerPage() {
   if (error || !user) redirect('/login');
   const [{ data: profile }, { data: teams }, { data: achievements }, { data: games }, { data: gameAccounts }, { data: invites }] = await Promise.all([
     supabase.from('player_profiles').select('username,display_name,bio,region,avatar_url,is_public').eq('user_id', user.id).maybeSingle(),
-    supabase.from('team_members').select('team_id,role,teams:team_id(id,slug,name)').eq('user_id', user.id).eq('status','active'),
+    supabase.from('team_members').select('team_id,role,teams:teams(id,slug,name)').eq('user_id', user.id).eq('status','active'),
     supabase.from('achievements').select('id,title,description,badge_key,verified_at').eq('user_id',user.id).eq('status','verified').order('verified_at',{ascending:false}).limit(12),
     supabase.from('games').select('id,name').order('name'),
     supabase.from('player_game_accounts').select('id,game_id,game_handle,verification_status').eq('user_id',user.id).order('created_at'),
-    supabase.from('team_members').select('team_id,role,teams:team_id(name,slug)').eq('user_id',user.id).eq('status','invited'),
+    supabase.from('team_members').select('team_id,role,teams:teams(name,slug)').eq('user_id',user.id).eq('status','invited'),
   ]);
   return <main className="mx-auto min-h-[75vh] w-full max-w-6xl px-4 py-10 text-white sm:px-8">
     <header className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[.25em] text-cyan-300">Player portal</p><h1 className="mt-2 text-3xl font-black sm:text-4xl">Your competitive home</h1><p className="mt-2 text-sm text-slate-400">Manage your identity, teams and verified achievements.</p></div><form action="/auth/signout" method="post"><button className="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-bold text-slate-300 hover:border-cyan-300/40">Sign out</button></form></header>
