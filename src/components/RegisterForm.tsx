@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import UPIPayment from './UPIPayment';
 import { supabaseBrowser } from '@/lib/supabase/client';
 
@@ -41,14 +42,6 @@ export default function RegisterForm({
     void checkPlayerAccess();
     return () => { active = false; };
   }, []);
-
-  async function signInToRegister() {
-    const { error } = await supabaseBrowser().auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(window.location.pathname)}` },
-    });
-    if (error) setErr(error.message);
-  }
 
   const entryFee = t.entry_fee ?? 0;
 
@@ -174,9 +167,9 @@ export default function RegisterForm({
       <section className="mx-auto w-full max-w-xl rounded-2xl border border-cyan-300/20 bg-slate-950/95 p-6 text-center shadow-[0_0_45px_rgba(6,182,212,0.1)] sm:p-8">
         <p className="text-xs font-black uppercase tracking-[.2em] text-cyan-300">Player registration access</p>
         <h2 className="mt-3 text-2xl font-black text-white">{authState === 'checking' ? 'Checking player access…' : authState === 'guest' ? 'Sign in before you register' : 'Complete your player profile first'}</h2>
-        <p className="mt-3 text-sm leading-6 text-slate-400">{authState === 'guest' ? 'You can browse ARENAGG as a guest. To submit a tournament registration, sign in once with Google and create your player profile.' : authState === 'profile-required' ? 'Your Google account is recognised. Complete your player profile to continue with tournament registration.' : 'Please wait while we check your account.'}</p>
-        {authState === 'guest' && <button type="button" onClick={signInToRegister} className="mt-6 w-full rounded-xl bg-white px-5 py-3.5 text-sm font-black text-slate-950">Continue with Google</button>}
-        {authState === 'profile-required' && <button type="button" onClick={() => r.push('/player/setup')} className="mt-6 w-full rounded-xl bg-cyan-500 px-5 py-3.5 text-sm font-black text-slate-950">Create player profile</button>}
+        <p className="mt-3 text-sm leading-6 text-slate-400">{authState === 'guest' ? 'You can keep exploring as a guest. To submit this registration, sign in with Google or email and complete your player profile.' : authState === 'profile-required' ? 'Your account is signed in. Complete your required player profile to continue with this registration.' : 'Please wait while we check your account.'}</p>
+        {authState === 'guest' && <div className="mt-6 grid gap-3"><Link href={`/login?next=${encodeURIComponent(`/register/${t.id}`)}`} className="flex min-h-12 items-center justify-center rounded-xl bg-white px-5 py-3.5 text-sm font-black text-slate-950">Sign in with Google or email</Link><Link href="/tournaments" className="flex min-h-12 items-center justify-center rounded-xl border border-cyan-300/30 px-5 py-3.5 text-sm font-bold text-cyan-200 hover:bg-cyan-300/10">Continue browsing as guest</Link></div>}
+        {authState === 'profile-required' && <button type="button" onClick={() => r.push(`/player/setup?next=${encodeURIComponent(`/register/${t.id}`)}`)} className="mt-6 w-full rounded-xl bg-cyan-500 px-5 py-3.5 text-sm font-black text-slate-950">Create player profile</button>}
       </section>
     );
   }
