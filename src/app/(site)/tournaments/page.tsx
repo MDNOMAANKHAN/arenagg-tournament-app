@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import TournamentCard from '@/components/TournamentCard';
-import { supabaseServer } from '@/lib/supabase/server';
+import { supabasePublicServer } from '@/lib/supabase/public-server';
 import type { PublicTournament } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
@@ -34,7 +34,7 @@ type TournamentsPageProps = {
 
 export default async function TournamentsPage({ searchParams }: TournamentsPageProps) {
   const { game } = await searchParams;
-  const sb = await supabaseServer();
+  const sb = supabasePublicServer();
   const { data: games } = await sb.from('games').select('slug,name').order('name');
   const gameSlugs = new Set((games ?? []).map((g) => g.slug));
   const activeGame = game && gameSlugs.has(game)
