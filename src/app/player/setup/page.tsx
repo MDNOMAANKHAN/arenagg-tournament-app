@@ -17,13 +17,13 @@ export default async function PlayerSetupPage({ searchParams }: { searchParams: 
     supabase.from('games').select('id,name').order('name')
   ]);
   if (profileError) throw new Error('Unable to load your player profile. Please refresh and try again.');
-  if (profile) redirect('/');
+  if (profile) redirect(safeNext || '/player');
   if (gamesError || !games?.length) throw new Error('The game list is unavailable. Please try again later.');
   return <main className="mx-auto min-h-[75vh] w-full max-w-2xl px-4 py-12 text-white sm:px-8">
-    <p className="text-xs font-black uppercase tracking-[.25em] text-cyan-300">Welcome to ARENAGG · Player setup</p>
-    <h1 className="mt-3 text-3xl font-black sm:text-4xl">Create your player profile</h1>
-    <p className="mt-3 mb-8 text-sm leading-6 text-slate-400">Start with your display name, choose your main game, then add the username and UID you use in that game. A profile photo from your gallery is optional. Your game account details stay private and are not displayed on your public player profile.</p>
-    <div className="mb-5 flex items-center gap-2 text-xs font-bold text-slate-500"><span className="rounded-full bg-cyan-400/15 px-3 py-1 text-cyan-200">1 · Player details</span><span>→</span><span>2 · Optional squad</span></div>
+    <p className="text-xs font-black uppercase tracking-[.25em] text-cyan-300">ARENAGG · Player onboarding · Step 1 of 2</p>
+    <h1 className="mt-3 text-3xl font-black sm:text-4xl">Set up your player profile</h1>
+    <p className="mt-3 mb-8 text-sm leading-6 text-slate-400">Before entering Player Space, tell the community what to call you and which game you play. Add your in-game username and UID. A profile photo from your phone gallery is optional.</p>
+    <div className="mb-5 flex items-center gap-2 text-xs font-bold text-slate-500"><span className="rounded-full bg-cyan-400/15 px-3 py-1 text-cyan-200">1 · Required player profile</span><span>→</span><span>2 · Optional squad</span></div>
     <ProfileEditor userId={user.id} profile={profile} games={games} completionRedirect={safeNext ? `/player/squad-setup?next=${encodeURIComponent(safeNext)}` : "/player/squad-setup"} />
   </main>;
 }
