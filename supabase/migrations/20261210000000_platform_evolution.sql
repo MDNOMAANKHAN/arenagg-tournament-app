@@ -269,13 +269,13 @@ revoke all on public.player_profiles,public.player_game_accounts,public.teams,pu
  public.tournament_disputes,public.achievements,public.announcements,public.prize_distributions,
  public.platform_audit_events,public.leaderboard_entries from anon,authenticated;
 
-grant select,insert,update on public.player_profiles to authenticated;
+grant select on public.player_profiles to anon,authenticated;\ngrant insert,update on public.player_profiles to authenticated;
 grant select,insert,update,delete on public.player_game_accounts to authenticated;
-grant select,insert,update,delete on public.teams to authenticated;
-grant select,insert on public.team_members to authenticated;
+grant select on public.teams to anon,authenticated;\ngrant insert,update,delete on public.teams to authenticated;
+grant select,insert,update,delete on public.team_members to authenticated;
 grant select on public.team_members to anon;
 -- Guest-registration claim records are created only by a future verified server-side claim flow.
-grant select on public.seasons,public.tournament_seasons,public.leaderboard_entries to anon,authenticated;
+grant select on public.seasons,public.tournament_seasons,public.leaderboard_entries to anon,authenticated;\ngrant insert,update,delete on public.seasons,public.tournament_seasons to authenticated;
 grant select,insert,update on public.result_submissions,public.tournament_disputes to authenticated;
 grant select on public.achievements,public.announcements to anon,authenticated;
 grant select,insert,update on public.achievements,public.announcements to authenticated;
@@ -285,7 +285,7 @@ grant select on public.platform_audit_events to authenticated;
 create policy player_profile_public_read on public.player_profiles for select to anon,authenticated using (is_public = true or user_id = (select auth.uid()));
 create policy player_profile_self_insert on public.player_profiles for insert to authenticated with check (user_id = (select auth.uid()));
 create policy player_profile_self_update on public.player_profiles for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
-create policy player_game_accounts_owner on public.player_game_accounts for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+create policy player_game_accounts_owner on public.player_game_accounts for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));\ncreate policy player_game_accounts_admin on public.player_game_accounts for all to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy teams_public_read on public.teams for select to anon,authenticated using (is_public = true or created_by = (select auth.uid()));
 create policy teams_member_create on public.teams for insert to authenticated with check (created_by = (select auth.uid()));
 create policy teams_creator_update on public.teams for update to authenticated using (created_by = (select auth.uid())) with check (created_by = (select auth.uid()));
@@ -303,7 +303,7 @@ create policy result_submissions_admin_read on public.result_submissions for sel
 create policy result_submissions_player_insert on public.result_submissions for insert to authenticated with check (submitted_by = (select auth.uid()) and exists (select 1 from public.registration_members rm where rm.registration_id = result_submissions.registration_id and rm.player_user_id = (select auth.uid())));
 create policy result_submissions_admin_update on public.result_submissions for update to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy disputes_player_read on public.tournament_disputes for select to authenticated using (opened_by = (select auth.uid()) or public.is_admin());
-create policy disputes_player_insert on public.tournament_disputes for insert to authenticated with check (opened_by = (select auth.uid()));
+create policy disputes_player_insert on public.tournament_disputes for insert to authenticated with check (opened_by = (select auth.uid()) and exists (select 1 from public.registration_members rm where rm.registration_id = tournament_disputes.registration_id and rm.player_user_id = (select auth.uid())));
 create policy disputes_admin_update on public.tournament_disputes for update to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy achievements_public_verified on public.achievements for select to anon,authenticated using (status = 'verified' or public.is_admin() or user_id = (select auth.uid()));
 create policy achievements_admin_manage on public.achievements for all to authenticated using (public.is_admin()) with check (public.is_admin());
