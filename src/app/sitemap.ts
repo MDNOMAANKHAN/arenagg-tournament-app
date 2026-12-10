@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
-import { supabaseServer } from "@/lib/supabase/server";
+import { supabasePublicServer } from "@/lib/supabase/public-server";
 
 const siteUrl = "https://arenagg.live";
 
 // Only include public pages that have useful published data. The root route
 // redirects players to authentication and is intentionally not an index target.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const sb = await supabaseServer();
+  const sb = supabasePublicServer();
   const [teams, players, news, standings, results] = await Promise.all([
     sb.from("teams_public").select("slug,created_at").limit(500),
     sb.from("player_profiles_public").select("username,created_at").limit(1000),
