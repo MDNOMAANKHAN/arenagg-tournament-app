@@ -3,8 +3,6 @@ import { supabasePublicServer } from "@/lib/supabase/public-server";
 
 const siteUrl = "https://arenagg.live";
 
-// Only include public pages that have useful published data. The root route
-// redirects players to authentication and is intentionally not an index target.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const sb = supabasePublicServer();
   const [teams, players, news, standings, results] = await Promise.all([
@@ -16,6 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const pages: MetadataRoute.Sitemap = [
+    { url: `${siteUrl}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${siteUrl}/tournaments`, changeFrequency: "daily", priority: 0.9 },
     { url: `${siteUrl}/guides`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${siteUrl}/guides/free-fire-max`, changeFrequency: "monthly", priority: 0.7 },
@@ -36,9 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (players.data?.length) {
     for (const player of players.data) pages.push({ url: `${siteUrl}/players/${player.username}`, lastModified: player.created_at, changeFrequency: "monthly", priority: 0.4 });
   }
-  if (news.data?.length) {
-    pages.push({ url: `${siteUrl}/news`, changeFrequency: "daily", priority: 0.7 });
-  }
+  if (news.data?.length) pages.push({ url: `${siteUrl}/news`, changeFrequency: "daily", priority: 0.7 });
   if (standings.data?.length) pages.push({ url: `${siteUrl}/leaderboards`, changeFrequency: "daily", priority: 0.7 });
   if (results.data?.length) pages.push({ url: `${siteUrl}/results`, changeFrequency: "daily", priority: 0.7 });
   return pages;
