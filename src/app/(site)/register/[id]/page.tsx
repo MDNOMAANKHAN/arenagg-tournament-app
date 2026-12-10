@@ -68,9 +68,17 @@ export default async function RegisterPage({
 
         </header>
 
+        <div className="mb-6 grid gap-3 rounded-2xl border border-cyan-300/15 bg-cyan-300/[0.04] p-4 sm:flex sm:items-center sm:justify-between">
+          <div>
+            <p className="font-bold text-white">Already have an ARENAGG player account?</p>
+            <p className="mt-1 text-xs leading-5 text-slate-400">Sign in to manage your player profile. Or simply continue below as a guest — no account is required.</p>
+          </div>
+          <div className="flex flex-wrap gap-2"><Link href="#guest-registration" className="inline-flex min-h-10 items-center justify-center rounded-xl bg-cyan-500 px-4 text-sm font-bold text-slate-950 transition hover:bg-cyan-300">Continue as guest</Link><Link href="/player/login" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-cyan-300/30 px-4 text-sm font-bold text-cyan-200 transition hover:bg-cyan-300/10">Optional sign in</Link></div>
+        </div>
+
         {/* REGISTRATION FORM */}
         {s.canRegister ? (
-          <div className="w-full">
+          <div id="guest-registration" className="w-full scroll-mt-8">
             <RegisterForm
               tournament={{
                 id: t.id,
