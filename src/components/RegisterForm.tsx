@@ -45,7 +45,7 @@ export default function RegisterForm({
   async function signInToRegister() {
     const { error } = await supabaseBrowser().auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(window.location.pathname)}` },
     });
     if (error) setErr(error.message);
   }
