@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { supabaseServer } from '@/lib/supabase/server';
+import { supabasePublicServer } from '@/lib/supabase/public-server';
 import { gameColor } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
@@ -20,7 +20,7 @@ const baseMetadata: Metadata = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const sb = await supabaseServer();
+  const sb = supabasePublicServer();
   const { data: completed, error: completedError } = await sb
     .from('tournament_public')
     .select('id')
@@ -57,7 +57,7 @@ type PublicResult = {
 };
 
 export default async function Results() {
-  const sb = await supabaseServer();
+  const sb = supabasePublicServer();
   const { data: completed, error: completedError } = await sb
     .from('tournament_public')
     .select('id')
