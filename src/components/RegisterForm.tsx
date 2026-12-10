@@ -1,9 +1,10 @@
 
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import UPIPayment from './UPIPayment';
+import { supabaseBrowser } from '@/lib/supabase/client';
 
 export default function RegisterForm({
   tournament: t,
@@ -26,6 +27,28 @@ export default function RegisterForm({
   const [paymentFile, setPaymentFile] = useState<File | null>(null);
   const [paymentUtr, setPaymentUtr] = useState('');
   const [legalAccepted, setLegalAccepted] = useState(false);
+  const [authState, setAuthState] = useState<'checking' | 'guest' | 'profile-required' | 'ready'>('checking');
+
+  useEffect(() => {
+    let active = true;
+    async function checkPlayerAccess() {
+      const sb = supabaseBrowser();
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) { if (active) setAuthState('guest'); return; }
+      const { data: profile, error } = await sb.from('player_profiles').select('user_id').eq('user_id', user.id).maybeSingle();
+      if (active) setAuthState(error || !profile ? 'profile-required' : 'ready');
+    }
+    void checkPlayerAccess();
+    return () => { active = false; };
+  }, []);
+
+  async function signInToRegister() {
+    const { error } = await supabaseBrowser().auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
+    });
+    if (error) setErr(error.message);
+  }
 
   const entryFee = t.entry_fee ?? 0;
 
@@ -145,6 +168,18 @@ export default function RegisterForm({
       />
     </div>
   );
+
+  if (authState !== 'ready') {
+    return (
+      <section className="mx-auto w-full max-w-xl rounded-2xl border border-cyan-300/20 bg-slate-950/95 p-6 text-center shadow-[0_0_45px_rgba(6,182,212,0.1)] sm:p-8">
+        <p className="text-xs font-black uppercase tracking-[.2em] text-cyan-300">Player registration access</p>
+        <h2 className="mt-3 text-2xl font-black text-white">{authState === 'checking' ? 'Checking player access…' : authState === 'guest' ? 'Sign in before you register' : 'Complete your player profile first'}</h2>
+        <p className="mt-3 text-sm leading-6 text-slate-400">{authState === 'guest' ? 'You can browse ARENAGG as a guest. To submit a tournament registration, sign in once with Google and create your player profile.' : authState === 'profile-required' ? 'Your Google account is recognised. Complete your player profile to continue with tournament registration.' : 'Please wait while we check your account.'}</p>
+        {authState === 'guest' && <button type="button" onClick={signInToRegister} className="mt-6 w-full rounded-xl bg-white px-5 py-3.5 text-sm font-black text-slate-950">Continue with Google</button>}
+        {authState === 'profile-required' && <button type="button" onClick={() => r.push('/player/setup')} className="mt-6 w-full rounded-xl bg-cyan-500 px-5 py-3.5 text-sm font-black text-slate-950">Create player profile</button>}
+      </section>
+    );
+  }
 
   return (
     <div className="relative mx-auto flex w-full min-w-0 items-center justify-center">
