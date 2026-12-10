@@ -88,7 +88,7 @@ export default async function HomePage() {
                   Discover ARENAGG
                 </Link>
               </div>
-              <p className="mt-5 text-xs leading-6 text-slate-500">Browse freely as a guest. Sign-in is requested only when you choose a player action such as tournament registration.</p>
+              <p className="mt-5 text-xs leading-6 text-slate-500">Browse freely as a guest. A player account is optional. Create one only if you want a player profile, teams and player features.</p>
             </div>
 
             <div className="relative mx-auto w-full max-w-lg">
@@ -148,7 +148,7 @@ export default async function HomePage() {
           <section className="py-16 text-center">
             <p className="text-xs font-black tracking-[0.25em] text-cyan-300">READY WHEN YOU ARE</p>
             <h2 className="mt-3 text-3xl font-black sm:text-4xl">Your next match starts here.</h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-slate-400">No account is required to explore ARENAGG. When you tap Register, you can sign in with Google or email, or return to browsing as a guest.</p>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-slate-400">No account is required to explore ARENAGG. When you tap Register, you can submit as a guest or optionally sign in to connect your player account.</p>
             <Link href="/tournaments" className="mt-7 inline-flex min-h-12 items-center rounded-xl bg-cyan-500 px-7 text-sm font-black text-slate-950 transition hover:bg-cyan-300">Find a tournament <span className="ml-2">→</span></Link>
           </section>
         </div>
