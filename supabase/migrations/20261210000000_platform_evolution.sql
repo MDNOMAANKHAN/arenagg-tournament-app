@@ -100,6 +100,15 @@ create table if not exists public.result_submissions (
   created_at timestamptz not null default now()
 );
 
+do $ begin
+  if not exists (select 1 from pg_constraint where conname='registrations_id_tournament_unique') then
+    alter table public.registrations add constraint registrations_id_tournament_unique unique (id,tournament_id);
+  end if;
+  if not exists (select 1 from pg_constraint where conname='result_submissions_registration_tournament_fkey') then
+    alter table public.result_submissions add constraint result_submissions_registration_tournament_fkey foreign key (registration_id,tournament_id) references public.registrations(id,tournament_id) on delete cascade;
+  end if;
+end $;
+
 create table if not exists public.tournament_disputes (
   id uuid primary key default gen_random_uuid(),
   tournament_id uuid not null references public.tournaments(id) on delete cascade,
