@@ -97,7 +97,7 @@ export default function ProfileEditor({ userId, profile, completionRedirect, gam
     </>}
     <div className="sm:col-span-2">
       <label className="grid gap-2 text-sm font-semibold text-slate-300">Profile photo <span className="font-normal text-slate-500">Choose a photo from your phone gallery (optional, up to 5 MB)</span>
-        <input name="photo" type="file" accept="image/*" capture={undefined} onChange={e => { const file=e.target.files?.[0]; if(file) setPreview(URL.createObjectURL(file)); }} className="block w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-cyan-400 file:px-3 file:py-2 file:font-bold file:text-slate-950" />
+        <input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif" onChange={e => { const file=e.target.files?.[0]; if(file) setPreview(URL.createObjectURL(file)); }} className="block w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-cyan-400 file:px-3 file:py-2 file:font-bold file:text-slate-950" />
       </label>
       {preview && <img src={preview} alt="Profile photo preview" className="mt-3 h-20 w-20 rounded-full border border-cyan-300/30 object-cover" />}
     </div>
