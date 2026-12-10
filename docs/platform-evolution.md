@@ -117,3 +117,60 @@ Each stage gets a separate branch and pull request. Each PR must include:
 - rollback notes.
 
 A stage is not complete merely because a deployment is READY. It is complete only after checks pass and the preview is reviewed. Production merge/deploy remains a separate explicit release decision.
+
+
+## Product features explicitly included in the complete scope
+
+The following are committed product requirements, not optional ideas. They are delivered in the stages below, with public/private boundaries enforced.
+
+### Player profiles and team pages
+- Public player profile: unique handle, display name, optional avatar, game identities only when the player explicitly chooses to publish them, verified achievements and published competition history.
+- Private profile controls: visibility, account settings and identity verification status.
+- Public team page: team name/slug, logo, description, roster members who opted into visibility, captain/owner and verified team achievements.
+- Team membership uses invitations and acceptance, role permissions and leave/remove flows. A team page must not expose contact numbers, payment data, registration codes or private gaming identifiers.
+- Each tournament entry retains an immutable roster snapshot even when the team's current roster changes.
+
+### Leaderboards and seasonal rankings
+- Separate rankings by game, competition format and season; do not combine unlike game modes or formats.
+- Ranking points are computed only from organizer-verified and publicly published results.
+- Publish the scoring formula, eligible events, tie-breakers, season start/end and correction policy.
+- Show points breakdown and source tournaments so rankings are explainable.
+- Rebuild rankings from verified source results; never trust a client-submitted score or manually editable total.
+
+### Verified tournament achievements
+- Award achievement records only from verified published results or explicit organizer approval with an audit reason.
+- Achievement types may include champion, finalist, MVP/top performer and participation, but each must have a defined eligibility rule.
+- Keep issuer, tournament, evidence/result reference, awarded timestamp and revocation/correction history.
+- Distinguish verified achievements from self-reported accomplishments.
+
+### Community announcements and esports news
+- Add an editorial publishing workflow for announcements, event updates, tournament recaps and esports news.
+- Content records include author/editor, publication state, publish time, updated time, source links and correction history.
+- Clearly label ARENAGG announcements versus third-party news; link and attribute external reporting rather than copying it.
+- Only authorized editors can publish. Provide report/correction contact and moderation controls.
+- Avoid presenting rumors, unverified transfers, results or allegations as facts.
+
+### Organizer and business operations
+- Secure organizer dashboard with least-privilege roles (for example, tournament organizer, finance reviewer, editor and super admin); sensitive actions require server-side authorization and audit logging.
+- Registration verification queue showing only the minimum data needed for the task. Keep payment proof and UTR access limited to explicitly authorized finance reviewers.
+- Payment verification records must distinguish submitted, under review, verified and rejected; a screenshot is evidence, not proof of settlement. Preserve provider transaction references and reviewer/time/reason without exposing them publicly.
+- Prize distribution tracking records the announced prize obligation, recipient/eligibility, approval, payout reference, status, timestamps and reconciliation. Do not store card/bank credentials or introduce a wallet. Do not mark a prize paid until a responsible reviewer records and verifies the actual payout.
+- Reports and analytics: registrations by event/status, capacity fill, payment review/payout status, match completion, result publication, disputes, season participation and operational trends. Aggregate dashboards should avoid unnecessary personal data.
+- Audit history records actor, action, entity, timestamp and reason; exclude passwords, secrets, full payment evidence, UTRs, contact details and private game IDs from general audit summaries. Restrict finance/audit views to authorized roles.
+
+## Updated stage mapping for the complete feature set
+
+- **Stage 1 — competition and organizer foundation:** match slots/brackets, result submission and verification, disputes, organizer dashboard foundations, registration review and payment-verification workflow, role checks and audit events.
+- **Stage 2 — hybrid player identity:** optional profiles, private game-account linking, secure guest-registration claim flow and profile visibility settings.
+- **Stage 3 — teams and public community:** team pages, invitations/membership, immutable roster snapshots, public profile pages, verified achievements, announcements/news editorial workflow.
+- **Stage 4 — competitive progression:** game/format-specific leaderboards, seasonal rankings, published scoring rules, explainable point breakdown and rebuild/correction process.
+- **Stage 5 — business operations and scale:** prize distribution ledger/tracking, finance reviewer workflow, reporting/analytics, operational dashboards, notifications, moderation, publisher-authorized integrations and performance/monitoring.
+
+### Business and finance acceptance gates
+
+- Registration approval and payment verification are distinct states and permissions.
+- A single organizer cannot silently approve their own sensitive finance action if a second-person review is configured; dual approval is recommended for payouts.
+- Prize amounts and payout statuses are visible publicly only when the organization intentionally publishes them; recipient private details and payout references stay restricted.
+- All payout changes are auditable and reconcile against actual external payment records.
+- Analytics use aggregation/minimization and role-based access; exports are logged and restricted.
+- No automated payment collection, wallet, escrow or payout API is introduced without a separate provider, legal and security review.
