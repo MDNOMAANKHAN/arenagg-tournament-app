@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import PlayerAuthForm from './PlayerAuthForm';
+import { redirect } from 'next/navigation';
+import { supabaseServer } from '@/lib/supabase/server';
 
 export const metadata = {
   title: 'Player Login | ARENAGG',
@@ -7,7 +9,13 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function PlayerLoginPage() {
+export default async function PlayerLoginPage() {
+  const supabase = await supabaseServer();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user) {
+    const { data: profile } = await supabase.from('player_profiles').select('user_id').eq('user_id', user.id).maybeSingle();
+    redirect(profile ? '/' : '/player/setup');
+  }
   return (
     <main className="relative flex min-h-[75vh] w-full items-center justify-center overflow-hidden bg-[#050b18] px-4 py-12 text-white sm:px-6">
       <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-500/[0.09] blur-[120px]" />
