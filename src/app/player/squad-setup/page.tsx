@@ -5,7 +5,10 @@ import { supabaseServer } from '@/lib/supabase/server';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Optional Squad Setup | ARENAGG', robots: { index: false, follow: false } };
 
-export default async function SquadSetupPage() {
+export default async function SquadSetupPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const params = await searchParams;
+  const requestedNext = params.next;
+  const safeNext = requestedNext?.startsWith('/') && !requestedNext.startsWith('//') && !requestedNext.startsWith('/player/') && !requestedNext.startsWith('/auth') ? requestedNext : '/';
   const sb = await supabaseServer();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) redirect('/login');
@@ -18,7 +21,7 @@ export default async function SquadSetupPage() {
     <p className="mt-3 text-sm leading-6 text-slate-400">Your player profile is ready. You can create a squad now, add teammates using their in-game UIDs, or skip this step and explore ARENAGG. You can create a squad later from Player Space.</p>
     <div className="mt-8 grid gap-3 sm:grid-cols-2">
       <Link href={gameAccount ? '/teams/new?game=' + gameAccount.game_id : '/teams/new'} className="rounded-xl bg-cyan-500 px-5 py-4 text-center text-sm font-black text-slate-950 hover:bg-cyan-300">Create my squad</Link>
-      <Link href="/" className="rounded-xl border border-white/15 px-5 py-4 text-center text-sm font-bold text-white hover:border-cyan-300/50">Skip for now · Go to homepage</Link>
+      <Link href={safeNext} className="rounded-xl border border-white/15 px-5 py-4 text-center text-sm font-bold text-white hover:border-cyan-300/50">Skip for now · Continue</Link>
     </div>
     <p className="mt-5 text-xs text-slate-500">Squad creation is optional. You can still join tournaments as an individual where supported.</p>
   </main>;
