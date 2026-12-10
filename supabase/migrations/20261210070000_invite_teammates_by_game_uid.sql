@@ -8,6 +8,7 @@ as $$
 declare
   v_game_id uuid;
   v_user_id uuid;
+  v_inserted integer;
 begin
   if auth.uid() is null or char_length(trim(coalesce(p_game_uid,''))) < 3 then
     return false;
@@ -34,7 +35,8 @@ begin
   values (p_team_id,v_user_id,'player','invited')
   on conflict (team_id,user_id) do nothing;
 
-  return true;
+  get diagnostics v_inserted = row_count;
+  return v_inserted = 1;
 end;
 $$;
 
