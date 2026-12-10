@@ -56,7 +56,6 @@ for (const file of publicFiles.filter((name) => /\.(tsx|ts|jsx|js)$/.test(name))
 const sitemapFile = path.join(appRoot, "sitemap.ts");
 const sitemap = await readFile(sitemapFile, "utf8");
 const sitemapPaths = [
-  ...(/url:\s*siteUrl/.test(sitemap) ? ["/"] : []),
   ...[...sitemap.matchAll(/\$\{siteUrl\}(\/[^'`"]*)?/g)]
     .map((match) => (match[1] || "/").replace(/\/$/, "") || "/"),
 ];
@@ -119,7 +118,8 @@ if (!homeDescription || homeDescription.length < 70 || homeDescription.length > 
   failures.push("Homepage meta description must be present and between 70 and 160 characters");
 }
 assert.ok(routes.has("/"), "Homepage route must exist");
-assert.ok(!sitemapPaths.includes("/"), "Root route redirects players and should not be indexed in the sitemap");
+assert.ok(sitemapPaths.includes("/"), "Public homepage must be included in the sitemap");
+assert.ok(!nextConfig.includes("source: '/',\n        destination: '/login'"), "Homepage must not redirect visitors to login");
 assert.ok(checkedLinks > 0, "Public source should contain internal links");
 
 if (failures.length) {
