@@ -49,15 +49,6 @@ create table if not exists public.team_members (
 
 alter table public.registrations add column if not exists team_id uuid references public.teams(id) on delete set null;
 alter table public.registration_members add column if not exists player_user_id uuid references auth.users(id) on delete set null;
-do $ begin
-  if not exists (select 1 from pg_constraint where conname='registrations_id_tournament_unique') then
-    alter table public.registrations add constraint registrations_id_tournament_unique unique (id,tournament_id);
-  end if;
-  if not exists (select 1 from pg_constraint where conname='result_submissions_registration_tournament_fkey') then
-    alter table public.result_submissions add constraint result_submissions_registration_tournament_fkey foreign key (registration_id,tournament_id) references public.registrations(id,tournament_id) on delete cascade;
-  end if;
-end $;
-
 create table if not exists public.registration_claims (
   id uuid primary key default gen_random_uuid(),
   registration_id uuid not null references public.registrations(id) on delete cascade,
@@ -100,14 +91,14 @@ create table if not exists public.result_submissions (
   created_at timestamptz not null default now()
 );
 
-do $ begin
+do $constraint$ begin
   if not exists (select 1 from pg_constraint where conname='registrations_id_tournament_unique') then
     alter table public.registrations add constraint registrations_id_tournament_unique unique (id,tournament_id);
   end if;
   if not exists (select 1 from pg_constraint where conname='result_submissions_registration_tournament_fkey') then
     alter table public.result_submissions add constraint result_submissions_registration_tournament_fkey foreign key (registration_id,tournament_id) references public.registrations(id,tournament_id) on delete cascade;
   end if;
-end $;
+end $constraint$;
 
 create table if not exists public.tournament_disputes (
   id uuid primary key default gen_random_uuid(),
