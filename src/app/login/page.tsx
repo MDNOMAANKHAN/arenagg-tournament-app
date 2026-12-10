@@ -34,7 +34,7 @@ export default async function PlayerLoginPage({ searchParams }: { searchParams: 
           <p className="mt-2 text-sm leading-6 text-slate-400">Sign in with Google or email to create or access your player account. You can also browse public tournaments as a guest.</p>
         </div>
         <PlayerAuthForm next={next} />
-        <p className="mt-5 text-center text-xs text-slate-500">New players complete a short profile before accessing Player Space, squad creation or tournament registration.</p>
+        <p className="mt-5 text-center text-xs text-slate-500">A player profile is optional for tournament registration. Create one only to use Player Space, manage squads and access player features.</p>
       </div>
     </main>
   );
