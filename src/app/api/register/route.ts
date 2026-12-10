@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createHash, randomUUID } from 'crypto';
 import { registerSchema } from '@/lib/validation';
 import { supabaseService } from '@/lib/supabase/service';
-import { supabaseServer } from '@/lib/supabase/server';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const EXT: Record<string, string> = {
@@ -71,12 +70,8 @@ export async function POST(req: NextRequest) {
   const length = Number(req.headers.get('content-length') || 0);
   if (length > MAX_BYTES + 100_000) return NextResponse.json({ error: 'Request is too large.' }, { status: 413 });
 
-  const authClient = await supabaseServer();
-  const { data: { user }, error: authError } = await authClient.auth.getUser();
-  if (authError || !user) return NextResponse.json({ error: 'Sign in with Google before submitting a tournament registration.', code: 'AUTH_REQUIRED' }, { status: 401 });
-  const { data: playerProfile, error: playerProfileError } = await authClient.from('player_profiles').select('user_id').eq('user_id', user.id).maybeSingle();
-  if (playerProfileError) return NextResponse.json({ error: 'We could not verify your player profile. Please try again.' }, { status: 503 });
-  if (!playerProfile) return NextResponse.json({ error: 'Complete your player profile before registering for a tournament.', code: 'PROFILE_REQUIRED' }, { status: 403 });
+  // Guest and signed-in visitors can register. Player profiles are optional;
+  // registration details and legal acceptance are validated below for everyone.
 
   const sb = supabaseService();
 
