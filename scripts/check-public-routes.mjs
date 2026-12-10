@@ -119,7 +119,7 @@ if (!homeDescription || homeDescription.length < 70 || homeDescription.length > 
   failures.push("Homepage meta description must be present and between 70 and 160 characters");
 }
 assert.ok(routes.has("/"), "Homepage route must exist");
-assert.ok(sitemapPaths.includes("/"), "Sitemap must include the homepage");
+assert.ok(!sitemapPaths.includes("/"), "Root route redirects players and should not be indexed in the sitemap");
 assert.ok(checkedLinks > 0, "Public source should contain internal links");
 
 if (failures.length) {
