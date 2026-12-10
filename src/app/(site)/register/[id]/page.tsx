@@ -68,6 +68,14 @@ export default async function RegisterPage({
 
         </header>
 
+        <div className="mb-6 grid gap-3 rounded-2xl border border-cyan-300/15 bg-cyan-300/[0.04] p-4 sm:flex sm:items-center sm:justify-between">
+          <div>
+            <p className="font-bold text-white">Already have an ARENAGG player account?</p>
+            <p className="mt-1 text-xs leading-5 text-slate-400">Sign in to manage your player profile. Or simply continue below as a guest — no account is required.</p>
+          </div>
+          <Link href="/player/login" className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-cyan-300/30 px-4 text-sm font-bold text-cyan-200 transition hover:bg-cyan-300/10">Optional sign in</Link>
+        </div>
+
         {/* REGISTRATION FORM */}
         {s.canRegister ? (
           <div className="w-full">
