@@ -94,7 +94,7 @@ export default function PlayerAuthForm({ next = '/player' }: { next?: string }) 
       <button type="button" onClick={continueAsGuest} disabled={busy} className="w-full rounded-xl border border-cyan-300/30 bg-cyan-300/[0.06] px-5 py-3.5 text-sm font-black text-cyan-200 transition hover:border-cyan-200 hover:bg-cyan-300/10 disabled:opacity-60">
         Continue as guest
       </button>
-      <p className="mt-3 text-center text-xs leading-5 text-slate-500">Guests can browse all public pages and tournaments. Sign in only when you choose to register or use player features.</p>
+      <p className="mt-3 text-center text-xs leading-5 text-slate-500">You can submit tournament registrations as a guest. Sign in only if you want to create a player profile or use Player Space and squad features.</p>
     </section>
   );
 }
