@@ -44,6 +44,11 @@ export default async function PanelLayout({
             Tournaments
           </Link>
 
+          <Link href="/admin/platform" className="admin-nav-item">
+            <span className="nav-icon" aria-hidden="true">◈</span>
+            Platform Operations
+          </Link>
+
           <Link href="/admin/privacy-requests" className="admin-nav-item">
             <span className="nav-icon" aria-hidden="true">⌁</span>
             Privacy Requests

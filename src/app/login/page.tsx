@@ -1,0 +1,25 @@
+import Link from 'next/link';
+import PlayerAuthForm from './PlayerAuthForm';
+
+export const metadata = {
+  title: 'Player Login | ARENAGG',
+  description: 'Sign in or create your ARENAGG player account.',
+  robots: { index: false, follow: false },
+};
+
+export default function PlayerLoginPage() {
+  return (
+    <main className="relative flex min-h-[75vh] w-full items-center justify-center overflow-hidden bg-[#050b18] px-4 py-12 text-white sm:px-6">
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-500/[0.09] blur-[120px]" />
+      <div className="relative z-10 mx-auto w-full max-w-md">
+        <div className="mb-6 text-center">
+          <p className="text-xs font-black uppercase tracking-[0.3em] text-cyan-300">Player Portal</p>
+          <h1 className="mt-3 text-3xl font-black tracking-tight">Your game. Your <span className="text-cyan-300">profile.</span></h1>
+          <p className="mt-2 text-sm leading-6 text-slate-400">Access your player space and keep your competitions together.</p>
+        </div>
+        <PlayerAuthForm />
+        <p className="mt-5 text-center text-xs text-slate-500">Just joining a tournament? <Link href="/tournaments" className="font-semibold text-cyan-300 hover:text-white">Continue as a guest</Link>.</p>
+      </div>
+    </main>
+  );
+}
