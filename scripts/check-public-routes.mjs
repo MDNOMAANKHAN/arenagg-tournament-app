@@ -71,6 +71,45 @@ for (const route of sitemapPaths) {
   }
 }
 
+const readSource = (relativePath) => readFile(path.join(root, relativePath), "utf8");
+const lifecycle = await readSource("src/lib/format.ts");
+const tournamentDetail = await readSource("src/app/(site)/tournaments/[id]/page.tsx");
+const registerPage = await readSource("src/app/(site)/register/[id]/page.tsx");
+const confirmationPage = await readSource("src/app/(site)/registration/[code]/page.tsx");
+const registerForm = await readSource("src/components/RegisterForm.tsx");
+const rootLayout = await readSource("src/app/layout.tsx");
+const publicLayout = await readSource("src/app/(site)/layout.tsx");
+const homepage = await readSource("src/app/(site)/page.tsx");
+const nextConfig = await readSource("next.config.js");
+
+if (!lifecycle.includes("t.status === 'open' && left > 0 && hasValidStartTime && !hasStarted")) {
+  failures.push("Registration eligibility must fail closed for non-open, full, invalid-date, or already-started tournaments");
+}
+if (!tournamentDetail.includes("slotInfo(t)") || !tournamentDetail.includes("s.canRegister")) {
+  failures.push("Tournament detail page must use the shared registration eligibility helper");
+}
+if (!registerPage.includes("slotInfo(t)") || !registerPage.includes("s.canRegister ?") || !registerPage.includes("<RegisterForm")) {
+  failures.push("Registration page must render the form only when the shared eligibility helper allows it");
+}
+if (!confirmationPage.includes("robots: { index: false")) {
+  failures.push("Registration confirmation pages must remain noindex");
+}
+if (!rootLayout.includes('metadataBase: new URL(siteUrl)') || !rootLayout.includes('<html lang="en-IN">')) {
+  failures.push("Root metadata must define the canonical site base and document language");
+}
+if (!publicLayout.includes('href="#main-content"') || !publicLayout.includes('aria-label="Footer navigation"')) {
+  failures.push("Public layout must retain the skip link and labelled footer navigation");
+}
+if (!/\\b(sm|md|lg|xl):/.test(homepage) || !registerForm.includes("sm:grid-cols-2")) {
+  failures.push("Homepage and registration form must retain responsive layout breakpoints");
+}
+if (!nextConfig.includes("formats: ['image/avif', 'image/webp']")) {
+  failures.push("Next.js image delivery must retain AVIF/WebP optimization formats");
+}
+if (!registerForm.includes("fetch('/api/register'")) {
+  failures.push("Registration form submission handler was not found; review registration flow manually");
+}
+
 assert.ok(routes.has("/"), "Homepage route must exist");
 assert.ok(sitemapPaths.includes("/"), "Sitemap must include the homepage");
 assert.ok(checkedLinks > 0, "Public source should contain internal links");
