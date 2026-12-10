@@ -300,6 +300,7 @@ create policy seasons_admin_manage on public.seasons for all to authenticated us
 create policy tournament_seasons_public_read on public.tournament_seasons for select to anon,authenticated using (true);
 create policy tournament_seasons_admin_manage on public.tournament_seasons for all to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy result_submissions_admin_read on public.result_submissions for select to authenticated using (public.is_admin());
+create policy result_submissions_admin_insert on public.result_submissions for insert to authenticated with check (public.is_admin());
 create policy result_submissions_player_insert on public.result_submissions for insert to authenticated with check (submitted_by = (select auth.uid()) and exists (select 1 from public.registration_members rm where rm.registration_id = result_submissions.registration_id and rm.player_user_id = (select auth.uid())));
 create policy result_submissions_admin_update on public.result_submissions for update to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy disputes_player_read on public.tournament_disputes for select to authenticated using (opened_by = (select auth.uid()) or public.is_admin());
