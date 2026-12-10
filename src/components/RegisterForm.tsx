@@ -96,6 +96,8 @@ export default function RegisterForm({
       const data = await res.json();
 
       if (!res.ok) {
+        if (data?.code === 'AUTH_REQUIRED') { r.push('/login?reason=registration'); return; }
+        if (data?.code === 'PROFILE_REQUIRED') { r.push('/player/setup'); return; }
         setErr(
           data?.fields
             ? Object.entries(data.fields)
