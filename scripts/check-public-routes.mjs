@@ -110,6 +110,14 @@ if (!registerForm.includes("fetch('/api/register'")) {
   failures.push("Registration form submission handler was not found; review registration flow manually");
 }
 
+const homeTitle = homepage.match(/title:\s*"([^"]+)"/)?.[1] ?? "";
+const homeDescription = homepage.match(/description:\s*\n\s*"([^"]+)"/)?.[1] ?? "";
+if (!homeTitle || homeTitle.length > 60) {
+  failures.push("Homepage SEO title must be present and no longer than 60 characters");
+}
+if (!homeDescription || homeDescription.length < 70 || homeDescription.length > 160) {
+  failures.push("Homepage meta description must be present and between 70 and 160 characters");
+}
 assert.ok(routes.has("/"), "Homepage route must exist");
 assert.ok(sitemapPaths.includes("/"), "Sitemap must include the homepage");
 assert.ok(checkedLinks > 0, "Public source should contain internal links");
