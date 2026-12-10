@@ -100,7 +100,7 @@ if (!rootLayout.includes('metadataBase: new URL(siteUrl)') || !rootLayout.includ
 if (!publicLayout.includes('href="#main-content"') || !publicLayout.includes('aria-label="Footer navigation"')) {
   failures.push("Public layout must retain the skip link and labelled footer navigation");
 }
-if (!/\\b(sm|md|lg|xl):/.test(homepage) || !registerForm.includes("sm:grid-cols-2")) {
+if (!/\b(sm|md|lg|xl):/.test(homepage) || !registerForm.includes("sm:grid-cols-2")) {
   failures.push("Homepage and registration form must retain responsive layout breakpoints");
 }
 if (!nextConfig.includes("formats: ['image/avif', 'image/webp']")) {
