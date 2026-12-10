@@ -22,9 +22,7 @@ export default async function PlayerLoginPage({ searchParams }: { searchParams: 
   if (user) {
     const { data: profile } = await supabase.from('player_profiles').select('user_id').eq('user_id', user.id).maybeSingle();
     if (profile) redirect(next);
-    const setupUrl = new URL('/player/setup', 'https://arenagg.invalid');
-    setupUrl.searchParams.set('next', next);
-    redirect(`${setupUrl.pathname}${setupUrl.search}`);
+    redirect(`/player/setup?next=${encodeURIComponent(next)}`);
   }
   return (
     <main className="relative flex min-h-[75vh] w-full items-center justify-center overflow-hidden bg-[#050b18] px-4 py-12 text-white sm:px-6">
