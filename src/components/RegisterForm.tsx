@@ -1,6 +1,8 @@
 
 'use client';
 
+import Link from 'next/link';
+
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import UPIPayment from './UPIPayment';
@@ -177,9 +179,9 @@ export default function RegisterForm({
           </h2>
 
           <p className="mt-2 text-center text-sm leading-6 text-slate-400">
-            No account is required. Enter the details below to reserve your {t.team_size === 1 ? 'solo player slot' : 'team slot'}. Your registration ID will be shown after submission.
+            Choose how you want to join: create a player profile, or continue as a guest. Enter the required details below to reserve your {t.team_size === 1 ? 'solo player slot' : 'team slot'}. Your registration ID will be shown after submission.
           </p>
-          <p className="mt-3 text-center text-xs leading-6 text-cyan-200/80">No account or player profile is required. Register as a guest using the details below, or <Link href={`/login?next=${encodeURIComponent(`/player/setup?next=${encodeURIComponent(`/register/${t.id}`)}`)}`} className="font-bold text-cyan-300 underline underline-offset-4 hover:text-white">create a player profile</Link> if you want player features and a personal profile.</p>
+          <p className="mt-3 text-center text-xs leading-6 text-cyan-200/80">Your choice: <Link href={`/login?next=${encodeURIComponent(`/player/setup?next=${encodeURIComponent(`/register/${t.id}`)}`)}`} className="font-bold text-cyan-300 underline underline-offset-4 hover:text-white">Create a player profile</Link> to use Player Space, teams and player features, or continue below as a guest — no account required.</p>
 
         </div>
 
