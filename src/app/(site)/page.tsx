@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
+import GameShowcase from '@/components/GameShowcase';
 import TournamentCard from '@/components/TournamentCard';
 import { supabasePublicServer } from '@/lib/supabase/public-server';
 import type { PublicTournament } from '@/lib/format';
@@ -67,49 +69,82 @@ export default async function HomePage() {
         </div>
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-8">
-          <section className="grid min-h-[590px] items-center gap-10 py-16 lg:grid-cols-[1.15fr_.85fr] lg:py-20">
-            <div>
-              <p className="inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/[0.06] px-4 py-2 text-[10px] font-black tracking-[0.22em] text-cyan-200 sm:text-xs">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-300" />
-                COMMUNITY ESPORTS PLATFORM
-              </p>
-              <h1 className="mt-7 max-w-3xl text-5xl font-black leading-[1.04] tracking-tight sm:text-6xl lg:text-7xl">
-                Play. Compete.
-                <span className="block bg-gradient-to-r from-cyan-300 via-blue-400 to-indigo-400 bg-clip-text text-transparent">Rise together.</span>
-              </h1>
-              <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300 sm:text-lg">
-                Find your next competition, bring your squad and follow every result. Explore community tournaments for Free Fire MAX, BGMI and Valorant — no account needed to browse.
-              </p>
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-                <Link href="/tournaments" className="inline-flex min-h-14 items-center justify-center rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-7 text-sm font-black text-white shadow-lg shadow-cyan-500/20 transition hover:-translate-y-1 hover:shadow-cyan-500/30">
-                  Explore tournaments <span className="ml-2" aria-hidden="true">→</span>
-                </Link>
-                <Link href="/about" className="inline-flex min-h-14 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] px-7 text-sm font-bold text-slate-200 transition hover:border-cyan-300/40 hover:text-cyan-200">
-                  Discover ARENAGG
-                </Link>
-              </div>
-              <p className="mt-5 text-xs leading-6 text-slate-500">Browse freely as a guest. A player account is optional. Create one only if you want a player profile, teams and player features.</p>
+          {/* RESTORED GAME-PHOTO HERO */}
+        <section className="arena-hero arena-animate relative mt-4 overflow-hidden rounded-3xl border border-blue-300/15 p-7 shadow-2xl shadow-blue-950/30 backdrop-blur-xl sm:p-12 lg:p-16">
+
+          <Image
+            src="/games/hero-gaming.jpg"
+            alt=""
+            fill
+            priority
+            fetchPriority="high"
+            quality={60}
+            sizes="100vw"
+            className="arena-hero-image"
+          />
+
+          <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-blue-500/15 blur-[100px]" />
+          <div className="pointer-events-none absolute -bottom-32 right-1/4 h-72 w-72 rounded-full bg-cyan-400/10 blur-[100px]" />
+
+          <div className="relative z-10 max-w-2xl">
+
+            <span className="arena-badge inline-flex items-center gap-2">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-400" />
+              ✦ India's Community Esports Platform
+            </span>
+
+            <h1 className="mt-7 text-5xl font-black tracking-tight text-white sm:text-7xl lg:text-8xl">
+              ARENA
+              <span className="bg-gradient-to-r from-cyan-300 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
+                GG
+              </span>
+            </h1>
+
+            <p className="mt-5 text-xl font-extrabold tracking-wide text-blue-100 sm:text-3xl">
+              Play. Compete. Rise.
+            </p>
+
+            <p className="mt-5 max-w-lg text-sm leading-7 text-slate-300 sm:text-base">
+              Discover tournaments, connect with players and compete
+              in Free Fire MAX, BGMI and Valorant.
+            </p>
+
+            <div className="mt-8 flex flex-wrap gap-3">
+
+              <Link
+                href="#tournaments"
+                className="arena-glass-button group transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-500/25"
+              >
+                Explore Tournaments
+                <span className="ml-2 inline-block transition-transform duration-300 group-hover:translate-x-1">
+                  →
+                </span>
+              </Link>
+
+              <Link
+                href="/results"
+                className="arena-glass-button arena-glass-secondary transition duration-300 hover:-translate-y-1 hover:border-cyan-400/50 hover:text-cyan-300"
+              >
+                View Results
+              </Link>
+
             </div>
 
-            <div className="relative mx-auto w-full max-w-lg">
-              <div aria-hidden="true" className="absolute inset-8 rounded-full bg-cyan-400/10 blur-3xl" />
-              <div className="relative overflow-hidden rounded-[2rem] border border-cyan-300/20 bg-gradient-to-br from-[#10213b] via-[#0b1425] to-[#080e1b] p-6 shadow-2xl shadow-blue-950/50 sm:p-8">
-                <div className="flex items-center justify-between border-b border-white/10 pb-5">
-                  <div><p className="text-[10px] font-black tracking-[0.22em] text-cyan-300">THE ARENA</p><p className="mt-1 text-lg font-black">Choose your game</p></div>
-                  <span className="rounded-xl border border-cyan-300/20 bg-cyan-300/10 px-3 py-2 text-xs font-black text-cyan-200">GG</span>
-                </div>
-                <div className="mt-5 grid gap-3">
-                  {games.map((game, index) => (
-                    <Link key={game.name} href={game.href} className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.035] p-4 transition hover:-translate-y-0.5 hover:border-cyan-300/40 hover:bg-cyan-300/[0.06]">
-                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-cyan-300/15 bg-cyan-300/[0.07] text-2xl">{game.symbol}</span>
-                      <span className="min-w-0 flex-1"><span className="block text-[9px] font-bold tracking-[0.16em] text-slate-500">{game.short}</span><span className="mt-1 block font-black text-white">{game.name}</span><span className="mt-1 block text-xs text-slate-400">{game.detail}</span></span>
-                      <span className="text-cyan-300 transition group-hover:translate-x-1">→</span>
-                    </Link>
-                  ))}
-                </div>
-                <div className="mt-5 rounded-xl border border-blue-300/10 bg-blue-400/[0.05] p-4 text-center text-xs leading-6 text-slate-400">Discover events, review the rules and decide when you’re ready to compete.</div>
-              </div>
+            <div className="mt-8 flex flex-wrap gap-3">
+             
+              <span className="arena-badge">🎮 Community Gaming</span>
             </div>
+
+          </div>
+        </section>
+
+        {/* GAME SHOWCASE */}
+        <section className="mt-12">
+          <GameShowcase />
+        </section>
+
+          <section className="mt-12">
+            <GameShowcase />
           </section>
 
           <section className="pb-16">
@@ -134,7 +169,7 @@ export default async function HomePage() {
           <section className="grid gap-5 border-y border-white/10 py-14 sm:grid-cols-3">
             {[
               ['01', 'Discover', 'Browse public tournaments, formats, schedules, entry details and published rules.'],
-              ['02', 'Get ready', 'Create your player profile when you decide to register or use player features.'],
+              ['02', 'Choose how to register', 'Create a player profile for player features, or continue as a guest without an account.'],
               ['03', 'Compete', 'Submit your registration and follow published event updates and results.'],
             ].map(([number, heading, detail]) => (
               <article key={number} className="rounded-2xl border border-white/10 bg-white/[0.025] p-6">
