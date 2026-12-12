@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Free Fire MAX, BGMI & Valorant Tournaments in India | ARENAGG",
   description:
-    "Discover Free Fire MAX, BGMI and Valorant tournaments in India on ARENAGG. Explore gaming competitions, tournament details, registration information and published results.",
+    "Find community esports tournaments in India for Free Fire MAX, BGMI and Valorant on ARENAGG. Compare event formats, schedules, team sizes, entry details and rules, then register and view published results.",
   keywords: [
     "Free Fire MAX tournaments India",
     "Free Fire MAX esports tournaments",
@@ -32,13 +32,13 @@ export const metadata: Metadata = {
     url: "/",
     title: "Free Fire MAX, BGMI & Valorant Tournaments in India | ARENAGG",
     description:
-      "Discover Free Fire MAX, BGMI and Valorant tournaments in India on ARENAGG. Explore gaming competitions, event details and published results.",
+      "Discover Indian community esports tournaments for Free Fire MAX, BGMI and Valorant. Check event formats, schedules, registration details and published results on ARENAGG.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Free Fire MAX, BGMI & Valorant Tournaments in India | ARENAGG",
     description:
-      "Explore Free Fire MAX, BGMI and Valorant tournaments in India on ARENAGG, including event details and published results.",
+      "Find community tournaments in India for Free Fire MAX, BGMI and Valorant. Compare event details, follow registration updates and view published results on ARENAGG.",
   },
 };
 
