@@ -25,14 +25,19 @@ export type TeamRanking = {
 };
 
 export function teamSlug(value: string) {
-  return value
+  const base = value
     .normalize("NFKD")
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
-    .slice(0, 90);
+    .slice(0, 72);
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash = Math.imul(hash ^ value.charCodeAt(index), 16777619);
+  }
+  return `${base || "team"}-${(hash >>> 0).toString(36)}`;
 }
 
 export async function getPublishedTeamResults(): Promise<{
