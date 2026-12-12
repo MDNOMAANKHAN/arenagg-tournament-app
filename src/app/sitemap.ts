@@ -32,13 +32,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .select("id,status")
     .in("status", ["open", "closed", "live", "completed"])
     .limit(500);
-  const eventUrls: MetadataRoute.Sitemap = (events ?? []).map((event) => ({
-    url: `${siteUrl}/tournaments/${event.id}`,
-    changeFrequency: "daily",
-    priority: 0.8,
-  }));
-
   const { results } = await getPublishedTeamResults();
+  const publishedResultEventIds = new Set(results.map((result) => result.tournament_id));
+  const eventUrls: MetadataRoute.Sitemap = (events ?? [])
+    .filter((event) => event.status !== "completed" || publishedResultEventIds.has(event.id))
+    .map((event) => ({
+      url: `${siteUrl}/tournaments/${event.id}`,
+      changeFrequency: "daily",
+      priority: 0.8,
+    }));
   const teamNames = new Map<string, { game: string; name: string }>();
   for (const result of results) {
     teamNames.set(`${result.game_slug}::${teamSlug(result.team_name)}`, { game: result.game_slug, name: result.team_name });
