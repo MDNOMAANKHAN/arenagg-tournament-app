@@ -10,6 +10,7 @@ const baseMetadata: Metadata = {
   keywords: ["esports team leaderboard India", "Free Fire MAX team rankings", "BGMI team leaderboard", "Valorant team rankings India", "community esports standings", "published tournament points", "gaming team performance India"],
   alternates: { canonical: "/leaderboards" },
   openGraph: { type: "website", url: "/leaderboards", title: "Esports Team Leaderboards | ARENAGG", description: "Compare team wins, podiums and points from published ARENAGG tournament results." },
+  twitter: { card: "summary_large_image", title: "Esports Team Leaderboards | ARENAGG", description: "Compare team wins, podiums and points from published ARENAGG tournament results." },
 };
 
 export async function generateMetadata(): Promise<Metadata> {
