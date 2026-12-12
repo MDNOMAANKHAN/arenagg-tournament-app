@@ -4,8 +4,8 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "About ARENAGG | Esports Community",
   description:
-    "Learn how ARENAGG helps players discover independent Free Fire MAX, BGMI and Valorant community tournaments.",
-  keywords: ["ARENAGG esports community", "online gaming community India", "community esports India", "gaming tournaments India", "Free Fire MAX", "BGMI", "Valorant"],
+    "Meet ARENAGG, an independent Indian community esports platform for discovering Free Fire MAX, BGMI and Valorant tournaments, player resources, registration guidance and verified published results.",
+  keywords: ["ARENAGG esports community", "online gaming community India", "community esports India", "gaming tournaments India", "Free Fire MAX", "BGMI", "Valorant", "Indian esports community", "online esports platform India", "Free Fire MAX tournament registration", "BGMI tournament registration", "Valorant community gaming", "esports player guides", "competitive gaming India"],
   alternates: { canonical: "/about" },
   openGraph: {
     type: "website",
