@@ -27,7 +27,7 @@ export type TeamRanking = {
 export function teamSlug(value: string) {
   return value
     .normalize("NFKD")
-    .replace(/\\p{Diacritic}/gu, "")
+    .replace(/\p{Diacritic}/gu, "")
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
