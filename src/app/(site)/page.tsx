@@ -464,6 +464,9 @@ export default async function HomePage({ searchParams }: HomeProps) {
             <Link href="/tournaments" className="arena-glass-button arena-glass-secondary rounded-xl">Browse tournaments</Link>
             <Link href="/guides" className="arena-glass-button arena-glass-secondary rounded-xl">Player guides</Link>
             <Link href="/results" className="arena-glass-button arena-glass-secondary rounded-xl">View results</Link>
+            <Link href="/leaderboards" className="arena-glass-button arena-glass-secondary rounded-xl">Team leaderboards</Link>
+            <Link href="/teams" className="arena-glass-button arena-glass-secondary rounded-xl">Explore teams</Link>
+            <Link href="/news" className="arena-glass-button arena-glass-secondary rounded-xl">News & updates</Link>
             <Link href="/about" className="arena-glass-button arena-glass-secondary rounded-xl">About ARENAGG</Link>
             <Link href="/contact" className="arena-glass-button arena-glass-secondary rounded-xl">Contact</Link>
           </nav>
