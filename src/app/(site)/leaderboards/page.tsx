@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getPublishedTeamResults, rankTeams } from "@/lib/public-rankings";
+import { getPublishedTeamResults, rankTeams, teamSlug } from "@/lib/public-rankings";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +34,7 @@ export default async function LeaderboardsPage({ searchParams }: Props) {
     name: "ARENAGG Esports Team Leaderboards",
     url: "https://arenagg.live/leaderboards",
     description: "Game-specific team rankings calculated from published results of completed ARENAGG community tournaments.",
-    mainEntity: { "@type": "ItemList", itemListElement: gameGroups.flatMap((group) => group.rankings.slice(0, 50).map((team, index) => ({ "@type": "ListItem", position: index + 1, name: team.team_name, description: `${team.game_name}: ${team.points} published points across ${team.tournaments_played} completed events.`, url: `https://arenagg.live/teams/${team.game_slug}/${encodeURIComponent(team.team_name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""))}` }))) },
+    mainEntity: { "@type": "ItemList", itemListElement: gameGroups.flatMap((group) => group.rankings.slice(0, 50).map((team, index) => ({ "@type": "ListItem", position: index + 1, name: team.team_name, description: `${team.game_name}: ${team.points} published points across ${team.tournaments_played} completed events.`, url: `https://arenagg.live/teams/${team.game_slug}/${teamSlug(team.team_name)}` }))) },
   };
 
   return <main className="arena-page min-h-screen px-4 py-10 sm:px-8"><div className="mx-auto max-w-6xl">
