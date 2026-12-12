@@ -10,6 +10,7 @@ const baseMetadata: Metadata = {
   keywords: ["esports teams India", "Free Fire MAX teams", "BGMI gaming teams", "Valorant teams India", "esports team profiles", "verified tournament team results", "community gaming teams"],
   alternates: { canonical: "/teams" },
   openGraph: { type: "website", url: "/teams", title: "Esports Teams | ARENAGG", description: "Explore public team profiles built from published ARENAGG tournament results." },
+  twitter: { card: "summary_large_image", title: "Esports Teams | ARENAGG", description: "Explore public team profiles built from published ARENAGG tournament results." },
 };
 
 export async function generateMetadata(): Promise<Metadata> {
