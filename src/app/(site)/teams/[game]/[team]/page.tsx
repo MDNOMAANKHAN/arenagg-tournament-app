@@ -24,6 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { canonical: `/teams/${game}/${slug}` },
     robots: { index: true, follow: true },
     openGraph: { type: "profile", url: `/teams/${game}/${slug}`, title: `${name} | ARENAGG Team Profile`, description: `Published ${rows[0].game_name} tournament results and team performance for ${name}.` },
+    twitter: { card: "summary_large_image", title: `${name} | ARENAGG Team Profile`, description: `Published ${rows[0].game_name} tournament results and team performance for ${name}.` },
   };
 }
 
