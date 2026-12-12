@@ -89,11 +89,25 @@ const homepageFaqStructuredData = {
       "@id": "https://arenagg.live/#homepage",
       url: "https://arenagg.live/",
       name: "Free Fire MAX, BGMI & Valorant Tournaments in India | ARENAGG",
-      description: "Discover Free Fire MAX, BGMI and Valorant tournaments in India on ARENAGG. Explore gaming competitions, tournament details, registration information and published results.",
+      description: "Discover independent community esports tournaments in India for Free Fire MAX, BGMI and Valorant. Compare event formats, eligibility, schedules, registration details and published results.",
       inLanguage: "en-IN",
+      dateModified: "2026-12-12",
       isPartOf: { "@id": "https://arenagg.live/#website" },
       about: { "@id": "https://arenagg.live/#organization" },
-      keywords: ["Free Fire MAX tournaments India", "Free Fire MAX esports tournaments", "BGMI tournaments India", "Valorant tournaments India", "online gaming tournaments India", "esports tournaments India", "mobile esports competitions", "community esports India", "ARENAGG"],
+      author: { "@id": "https://arenagg.live/#organization" },
+      publisher: { "@id": "https://arenagg.live/#organization" },
+      speakable: {
+        "@type": "SpeakableSpecification",
+        cssSelector: [".arena-hero h1", ".arena-hero h2", ".arena-homepage-summary"]
+      },
+      keywords: ["Free Fire MAX tournaments India", "Free Fire MAX esports tournaments", "BGMI tournaments India", "Valorant tournaments India", "online gaming tournaments India", "esports tournaments India", "mobile esports competitions", "community esports India", "gaming tournament registration", "ARENAGG"],
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://arenagg.live/#breadcrumb",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://arenagg.live/" }
+      ]
     },
     {
       "@type": "FAQPage",
@@ -214,10 +228,8 @@ export default async function HomePage({ searchParams }: HomeProps) {
               Online community esports tournaments in India
             </h2>
 
-            <p className="mt-3 max-w-lg text-sm leading-7 text-slate-300 sm:text-base">
-              Find Free Fire MAX, BGMI and Valorant tournaments. Compare event
-              dates, formats, team sizes, entry fees and rules, then register
-              and follow your tournament updates.
+            <p className="arena-homepage-summary mt-3 max-w-lg text-sm leading-7 text-slate-300 sm:text-base">
+              ARENAGG is an independent community esports platform in India where players can discover online tournaments for Free Fire MAX, BGMI and Valorant. Compare event dates, game modes, team sizes, entry fees and rules before registering. Follow event updates, track your registration and check published competition results on the official ARENAGG website.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
@@ -325,6 +337,30 @@ export default async function HomePage({ searchParams }: HomeProps) {
               </div>
             ))}
 
+          </div>
+        </section>
+
+        {/* SEARCH-READY PLATFORM OVERVIEW */}
+        <section aria-labelledby="platform-overview-heading" className="relative mt-16 rounded-3xl border border-blue-300/15 bg-[#0b1424]/75 p-6 sm:p-9">
+          <p className="text-xs font-black tracking-[0.3em] text-cyan-300">ABOUT THE PLATFORM</p>
+          <h2 id="platform-overview-heading" className="mt-3 text-2xl font-black text-white sm:text-3xl">Community esports tournaments in India</h2>
+          <div className="mt-5 grid gap-6 text-sm leading-7 text-slate-300 md:grid-cols-2">
+            <div>
+              <h3 className="text-lg font-bold text-white">One place to discover competitions</h3>
+              <p className="mt-3">ARENAGG helps players find community-run online esports competitions and understand what is required before they join. The platform covers Free Fire MAX, BGMI and Valorant. Each published event should be treated individually: its game mode, team size, eligibility, match schedule, entry fee, prize terms and registration window are set out in its own listing. Availability can change, so players should always check the current tournament page instead of relying on an old post or an unofficial message.</p>
+              <p className="mt-3">Players can browse available tournaments, compare the published details and follow the registration instructions for an eligible event. Where a registration ID is provided, keep it safe and use the official tracking page to check the status. Match updates and event-specific instructions should be taken from the official ARENAGG website and the communication route stated on the event page.</p>
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-white">Games, fair play and clear event details</h3>
+              <p className="mt-3">Free Fire MAX and BGMI players can look for mobile battle royale and team-based community competitions, while Valorant players can look for tactical team esports events. The exact format is not the same for every competition. Check whether an event is solo, duo, squad or team-based, confirm the permitted roster size and make sure every participant meets the stated rules before submitting a registration.</p>
+              <p className="mt-3">Before paying an entry fee, read the event's payment recipient, cancellation and refund conditions, prize eligibility and payout terms. Never share account passwords, one-time passwords, UPI PINs or banking credentials. ARENAGG is an independent community platform and is not affiliated with or endorsed by the publishers of the games featured. Public results are shown when they have been reviewed and published; private registration details and payment evidence should not be displayed as public content.</p>
+            </div>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-4 text-sm font-bold">
+            <Link href="/tournaments" className="text-cyan-300">Browse tournaments →</Link>
+            <Link href="/guides" className="text-cyan-300">Read player guides →</Link>
+            <Link href="/faq" className="text-cyan-300">Registration FAQs →</Link>
+            <Link href="/results" className="text-cyan-300">Published results →</Link>
           </div>
         </section>
 
