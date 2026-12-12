@@ -77,8 +77,18 @@ export async function generateMetadata({ params }: { params: Promise<{ game: str
   return {
     title: `${guide.game} Tournaments in India | ARENAGG`,
     description: guide.description,
+    keywords: [
+      `${guide.game} tournaments India`,
+      `${guide.game} online tournaments`,
+      `${guide.game} tournament registration`,
+      `${guide.game} team requirements`,
+      `${guide.game} esports community India`,
+      "online esports tournaments India",
+      "community gaming competitions",
+    ],
     alternates: { canonical: `/guides/${game}` },
     openGraph: { type: "article", title: guide.title, description: guide.description, url: `/guides/${game}` },
+    twitter: { card: "summary_large_image", title: guide.title, description: guide.description },
   };
 }
 
