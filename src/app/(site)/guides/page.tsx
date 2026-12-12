@@ -3,7 +3,8 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Esports Tournament Guides | ARENAGG",
-  description: "Player guides for Free Fire MAX, BGMI and Valorant tournaments: team checks, registration, event rules and match-day preparation.",
+  description: "Practical India-focused guides for Free Fire MAX, BGMI and Valorant tournaments, including squad and team requirements, registration steps, event rules, entry-fee checks and match-day preparation.",
+  keywords: ["Free Fire MAX tournament guide", "BGMI tournament guide India", "Valorant tournament guide", "esports player guide India", "gaming tournament registration guide", "Free Fire MAX squad requirements", "BGMI team rules", "Valorant team eligibility", "community esports tournaments India", "online gaming competitions India"],
   alternates: { canonical: "/guides" },
   openGraph: { type: "website", url: "/guides", title: "Esports Tournament Guides | ARENAGG", description: "Player guides for Free Fire MAX, BGMI and Valorant community tournaments in India." }
 };
