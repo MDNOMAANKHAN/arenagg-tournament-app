@@ -9,8 +9,8 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Online Esports Tournaments in India | ARENAGG',
   description:
-    'Browse online gaming tournaments in India for Free Fire MAX, BGMI and Valorant. Check dates, team formats, entry fees, rules and whether registration is open.',
-  keywords: ['Free Fire MAX online tournaments India', 'BGMI online tournaments India', 'Valorant community tournaments', 'online gaming tournaments India', 'online esports competitions', 'community esports tournaments', 'tournament registration India'],
+    'Find Free Fire MAX, BGMI and Valorant community esports tournaments in India. Compare event dates, game modes, team sizes, eligibility, entry fees and rules, and check which registrations are open.',
+  keywords: ['Free Fire MAX online tournaments India', 'BGMI online tournaments India', 'Valorant community tournaments', 'online gaming tournaments India', 'online esports competitions', 'community esports tournaments', 'tournament registration India', 'Free Fire MAX squad tournament India', 'Free Fire MAX custom room registration', 'BGMI custom room tournament India', 'BGMI squad tournament registration', 'Valorant 5v5 tournament India', 'online gaming competition India', 'esports event schedule India', 'community gaming competitions', 'join esports tournament India'],
   alternates: { canonical: '/tournaments' },
   robots: { index: true, follow: true },
   openGraph: {

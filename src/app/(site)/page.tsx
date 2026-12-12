@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Free Fire MAX, BGMI & Valorant Tournaments in India | ARENAGG",
   description:
-    "Discover Free Fire MAX, BGMI and Valorant tournaments in India on ARENAGG. Explore gaming competitions, tournament details, registration information and published results.",
+    "Find Free Fire MAX, BGMI and Valorant community esports tournaments in India. Compare event formats, team rules, schedules and registration details, then follow published results on ARENAGG.",
   keywords: [
     "Free Fire MAX tournaments India",
     "Free Fire MAX esports tournaments",
@@ -24,6 +24,20 @@ export const metadata: Metadata = {
     "Free Fire custom room tournaments",
     "gaming tournament registration",
     "community esports India",
+    "online esports platform India",
+    "Free Fire MAX online tournament India",
+    "Free Fire MAX squad tournaments",
+    "Free Fire MAX custom room registration",
+    "BGMI esports tournament India",
+    "BGMI custom room tournaments",
+    "BGMI squad competitions",
+    "Valorant online tournaments India",
+    "Valorant 5v5 community tournaments",
+    "esports competitions for gamers",
+    "community gaming tournaments India",
+    "gaming tournament schedule India",
+    "tournament team registration",
+    "online multiplayer gaming competitions",
     "ARENAGG",
   ],
   alternates: { canonical: "/" },
@@ -450,6 +464,9 @@ export default async function HomePage({ searchParams }: HomeProps) {
             <Link href="/tournaments" className="arena-glass-button arena-glass-secondary rounded-xl">Browse tournaments</Link>
             <Link href="/guides" className="arena-glass-button arena-glass-secondary rounded-xl">Player guides</Link>
             <Link href="/results" className="arena-glass-button arena-glass-secondary rounded-xl">View results</Link>
+            <Link href="/leaderboards" className="arena-glass-button arena-glass-secondary rounded-xl">Team leaderboards</Link>
+            <Link href="/teams" className="arena-glass-button arena-glass-secondary rounded-xl">Explore teams</Link>
+            <Link href="/news" className="arena-glass-button arena-glass-secondary rounded-xl">News & updates</Link>
             <Link href="/about" className="arena-glass-button arena-glass-secondary rounded-xl">About ARENAGG</Link>
             <Link href="/contact" className="arena-glass-button arena-glass-secondary rounded-xl">Contact</Link>
           </nav>

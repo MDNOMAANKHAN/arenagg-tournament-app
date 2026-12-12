@@ -63,6 +63,10 @@ export default function SiteLayout({
               <Link href="/about" className="transition-colors hover:text-cyan-300">About</Link>
               <Link href="/author/arenagg-editorial-team" className="transition-colors hover:text-cyan-300">Editorial Team</Link>\n              <Link href="/research" className="transition-colors hover:text-cyan-300">Data & Methodology</Link>
               <Link href="/tournaments" className="transition-colors hover:text-cyan-300">Tournaments</Link>
+              <Link href="/leaderboards" className="transition-colors hover:text-cyan-300">Team Leaderboards</Link>
+              <Link href="/teams" className="transition-colors hover:text-cyan-300">Teams</Link>
+              <Link href="/news" className="transition-colors hover:text-cyan-300">News & Updates</Link>
+              <Link href="/guides" className="transition-colors hover:text-cyan-300">Player Guides</Link>
               <Link href="/results" className="transition-colors hover:text-cyan-300">Results</Link>
               <Link href="/terms" className="transition-colors hover:text-cyan-300">Terms & Conditions</Link>
               <Link href="/privacy" className="transition-colors hover:text-cyan-300">Privacy Policy</Link>
