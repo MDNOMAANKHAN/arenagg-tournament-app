@@ -3,13 +3,18 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Contact ARENAGG Support",
   description:
-    "Contact ARENAGG in Hyderabad for tournament questions, registration support, official updates and privacy-related requests.",
+    "Contact ARENAGG support in Hyderabad for Free Fire MAX, BGMI and Valorant tournament enquiries, registration assistance, player support, event updates and privacy requests.",
   keywords: [
     "ARENAGG contact",
     "esports tournament support",
     "gaming community support",
     "ARENAGG Hyderabad",
     "esports near Musarambagh",
+    "Free Fire MAX tournament support",
+    "BGMI tournament registration help",
+    "Valorant tournament support India",
+    "gaming tournament registration assistance",
+    "community esports support India",
   ],
   alternates: { canonical: "/contact" },
   openGraph: {
