@@ -4,13 +4,18 @@ import { getPublishedTeamResults, rankTeams, teamSlug } from "@/lib/public-ranki
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: "Esports Teams & Verified Team Profiles in India | ARENAGG",
   description: "Discover teams with published Free Fire MAX, BGMI and Valorant tournament results on ARENAGG. Explore verified event placements and team performance.",
   keywords: ["esports teams India", "Free Fire MAX teams", "BGMI gaming teams", "Valorant teams India", "esports team profiles", "verified tournament team results", "community gaming teams"],
   alternates: { canonical: "/teams" },
   openGraph: { type: "website", url: "/teams", title: "Esports Teams | ARENAGG", description: "Explore public team profiles built from published ARENAGG tournament results." },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { results, unavailable } = await getPublishedTeamResults();
+  return { ...baseMetadata, robots: { index: !unavailable && results.length > 0, follow: true } };
+}
 
 export default async function TeamsPage() {
   const { results, unavailable } = await getPublishedTeamResults();
