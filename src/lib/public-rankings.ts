@@ -50,15 +50,22 @@ export async function getPublishedTeamResults(): Promise<{
   const ids = (completed ?? []).map((event) => event.id);
   if (!ids.length) return { results: [], unavailable: false };
 
-  const { data, error } = await sb
-    .from("results_public")
-    .select("tournament_id,title,game_name,game_slug,team_name,placement,points,kills")
-    .in("tournament_id", ids)
-    .order("placement", { ascending: true })
-    .limit(2000);
+  const results: PublishedTeamResult[] = [];
+  const pageSize = 1000;
+  for (let from = 0; from < 10000; from += pageSize) {
+    const { data, error } = await sb
+      .from("results_public")
+      .select("tournament_id,title,game_name,game_slug,team_name,placement,points,kills")
+      .in("tournament_id", ids)
+      .order("placement", { ascending: true })
+      .range(from, from + pageSize - 1);
+    if (error) return { results: [], unavailable: true };
+    const batch = (data ?? []) as PublishedTeamResult[];
+    results.push(...batch);
+    if (batch.length < pageSize) break;
+  }
 
-  if (error) return { results: [], unavailable: true };
-  return { results: (data ?? []) as PublishedTeamResult[], unavailable: false };
+  return { results, unavailable: false };
 }
 
 export function rankTeams(results: PublishedTeamResult[], game?: string): TeamRanking[] {
