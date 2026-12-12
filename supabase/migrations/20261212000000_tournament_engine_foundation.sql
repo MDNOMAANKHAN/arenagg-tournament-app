@@ -42,6 +42,20 @@ alter table public.matches
  add column if not exists result_verified_by uuid references auth.users(id),
  add column if not exists next_match_id uuid references public.matches(id) on delete set null,
  add column if not exists next_slot text check(next_slot is null or next_slot in('A','B'));
+-- Backfill deterministic match indexes before adding uniqueness; legacy matches
+-- may predate bracket metadata and therefore share the default index value.
+with ranked as (
+ select id, row_number() over (
+   partition by tournament_id, round_number, bracket_side
+   order by match_no, id
+ ) as generated_index
+ from public.matches
+)
+update public.matches m
+set match_index = ranked.generated_index
+from ranked
+where ranked.id = m.id;
+
 create unique index if not exists matches_tournament_round_bracket_index_uidx on public.matches(tournament_id,round_number,bracket_side,match_index);
 create index if not exists matches_participant_a_idx on public.matches(participant_a_registration_id);
 create index if not exists matches_participant_b_idx on public.matches(participant_b_registration_id);
