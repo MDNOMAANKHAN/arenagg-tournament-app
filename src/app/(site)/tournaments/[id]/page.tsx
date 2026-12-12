@@ -143,7 +143,7 @@ export default async function TournamentPage({
     name: t.title,
     description: t.description?.trim() || `${t.game_name} community esports tournament hosted by ARENAGG.`,
     startDate: new Date(t.starts_at).toISOString(),
-    eventStatus: t.status === "cancelled" ? "https://schema.org/EventCancelled" : t.status === "completed" ? "https://schema.org/EventCompleted" : "https://schema.org/EventScheduled",
+    ...(t.status === "completed" ? {} : { eventStatus: t.status === "cancelled" ? "https://schema.org/EventCancelled" : "https://schema.org/EventScheduled" }),
     eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
     location: { "@type": "VirtualLocation", url: `https://arenagg.live/tournaments/${t.id}` },
     organizer: { "@type": "Organization", name: "ARENAGG", url: "https://arenagg.live" },
