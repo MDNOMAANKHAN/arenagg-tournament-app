@@ -42,16 +42,28 @@ export async function generateMetadata({
     };
   }
 
-  const title = `${data.title} – ${data.game_name} Tournament`;
+  const title = `${data.title} – ${data.game_name} Tournament | ARENAGG`;
   const description =
     data.description?.trim() ||
-    `View information about ${data.title}, a ${data.game_name} community event on ARENAGG.`;
+    `View the schedule, team format, registration status and rules for ${data.title}, a ${data.game_name} community esports tournament on ARENAGG.`;
+  const indexable = ["open", "closed", "live", "completed"].includes(data.status);
+  const canonical = `/tournaments/${data.id}`;
 
   return {
     title,
     description,
-    alternates: { canonical: `/tournaments/${data.id}` },
-    robots: { index: false, follow: true },
+    keywords: [
+      `${data.game_name} tournament India`,
+      `${data.game_name} online competition`,
+      `${data.game_name} tournament registration`,
+      `${data.game_name} community esports`,
+      "online esports tournaments India",
+      "ARENAGG tournament",
+    ],
+    alternates: { canonical },
+    robots: { index: indexable, follow: true },
+    openGraph: { type: "website", url: canonical, title, description },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
@@ -125,7 +137,23 @@ export default async function TournamentPage({
       ? Math.min(100, Math.round((activeCount / t.max_teams) * 100))
       : 0;
 
+  const eventStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: t.title,
+    description: t.description?.trim() || `${t.game_name} community esports tournament hosted by ARENAGG.`,
+    startDate: new Date(t.starts_at).toISOString(),
+    eventStatus: t.status === "cancelled" ? "https://schema.org/EventCancelled" : t.status === "completed" ? "https://schema.org/EventCompleted" : "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
+    location: { "@type": "VirtualLocation", url: `https://arenagg.live/tournaments/${t.id}` },
+    organizer: { "@type": "Organization", name: "ARENAGG", url: "https://arenagg.live" },
+    url: `https://arenagg.live/tournaments/${t.id}`,
+    inLanguage: "en-IN",
+  };
+
   return (
+    <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventStructuredData).replace(/</g, "\\u003c") }} />
     <main className="min-h-screen w-full py-10 sm:py-14">
       <div className="mx-auto grid w-full max-w-7xl min-w-0 grid-cols-1 gap-7 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_330px] lg:px-8">
 
@@ -540,5 +568,6 @@ export default async function TournamentPage({
         </aside>
       </div>
     </main>
+    </>
   );
 }
