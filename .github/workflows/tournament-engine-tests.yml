@@ -1,0 +1,24 @@
+name: Tournament engine tests
+
+on:
+  pull_request:
+    paths:
+      - 'src/lib/tournament-engine.mjs'
+      - 'tests/tournament-engine.test.mjs'
+      - '.github/workflows/tournament-engine-tests.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/lib/tournament-engine.mjs'
+      - 'tests/tournament-engine.test.mjs'
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/tournament-engine.test.mjs
