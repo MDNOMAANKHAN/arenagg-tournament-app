@@ -46,7 +46,15 @@ export async function generateMetadata({
   const description =
     data.description?.trim() ||
     `View the schedule, team format, registration status and rules for ${data.title}, a ${data.game_name} community esports tournament on ARENAGG.`;
-  const indexable = ["open", "closed", "live", "completed"].includes(data.status);
+  let indexable = ["open", "closed", "live"].includes(data.status);
+  if (data.status === "completed") {
+    const { data: publishedResults, error: resultsError } = await (await supabaseServer())
+      .from("results_public")
+      .select("tournament_id")
+      .eq("tournament_id", data.id)
+      .limit(1);
+    indexable = !resultsError && Boolean(publishedResults?.length);
+  }
   const canonical = `/tournaments/${data.id}`;
 
   return {
@@ -148,6 +156,7 @@ export default async function TournamentPage({
     location: { "@type": "VirtualLocation", url: `https://arenagg.live/tournaments/${t.id}` },
     organizer: { "@type": "Organization", name: "ARENAGG", url: "https://arenagg.live" },
     url: `https://arenagg.live/tournaments/${t.id}`,
+    ...(s.canRegister ? { offers: { "@type": "Offer", price: t.entry_fee, priceCurrency: "INR", availability: "https://schema.org/InStock", url: `https://arenagg.live/tournaments/${t.id}` } } : {}),
     inLanguage: "en-IN",
   };
 
