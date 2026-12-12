@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   keywords: ["esports news India", "Free Fire MAX tournament updates", "BGMI esports guides", "Valorant community updates", "gaming tournament news", "esports player resources India"],
   alternates: { canonical: "/news" },
   openGraph: { type: "website", url: "/news", title: "Esports News & Player Resources | ARENAGG", description: "Original community esports explainers, player safety resources and tournament updates from ARENAGG." },
+  twitter: { card: "summary_large_image", title: "Esports News & Player Resources | ARENAGG", description: "Original community esports explainers, player safety resources and tournament updates from ARENAGG." },
 };
 
 export default function NewsPage() {
