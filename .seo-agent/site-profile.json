@@ -1,0 +1,30 @@
+{
+  "name": "ARENAGG",
+  "baseUrl": "https://arenagg.live/",
+  "sitemapUrl": "https://arenagg.live/sitemap.xml",
+  "market": "India",
+  "language": "English",
+  "primaryTopics": [
+    "Free Fire MAX tournaments",
+    "BGMI tournaments",
+    "Valorant tournaments",
+    "esports community tournaments in India"
+  ],
+  "intendedAudience": "Indian esports players, squads, teams and gaming communities",
+  "expectedNoindexPaths": [
+    "/results",
+    "/track",
+    "/privacy-request"
+  ],
+  "canonicalPolicy": "Preserve canonical consolidation for query-filter URL variants. Do not recommend indexing parameter variants without evidence and explicit review.",
+  "contentRules": [
+    "Never claim a tournament is active unless the live tournament data confirms it.",
+    "Do not invent prize pools, dates, entry fees, winners, player counts, testimonials or organizer partnerships.",
+    "Do not expose player phone numbers, gaming IDs, payment screenshots or private registration details.",
+    "Treat event pages as time-sensitive; verify dates, status and terms before drafting."
+  ],
+  "backlinkPolicy": [
+    "Prioritize genuine college esports clubs, gaming communities, event calendars and relevant esports publishers.",
+    "No paid links, link exchanges, automated submissions or mass outreach."
+  ]
+}\n
