@@ -11,12 +11,14 @@ export async function proxy(req: NextRequest) {
   const isAdminApi = p === '/api/admin' || p.startsWith('/api/admin/');
   const isAdminPath = isAdminPage || isAdminApi;
 
-  // Admin pages and APIs are only served on the dedicated admin hostname.
-  // The hostname is a discovery-reduction layer, not a replacement for auth/MFA.
-  if (isAdminPath && host !== ADMIN_HOST) {
+  // Production admin pages and APIs are restricted to the dedicated admin hostname.
+  // Vercel preview deployments must expose admin routes for pre-merge review;
+  // authentication and MFA remain required on every preview admin request.
+  const isPreviewDeployment = process.env.VERCEL_ENV === 'preview';
+  if (isAdminPath && host !== ADMIN_HOST && !isPreviewDeployment) {
     return new NextResponse(null, { status: 404 });
   }
-  if (host === ADMIN_HOST && !isAdminPath) {
+  if (host === ADMIN_HOST && !isAdminPath && !isPreviewDeployment) {
     return NextResponse.redirect(new URL('https://' + PUBLIC_HOST + '/'));
   }
   if (!isAdminPath) return NextResponse.next();
