@@ -73,8 +73,8 @@ grant select on public.prize_tiers_public to anon, authenticated;
 -- and explicit admin publication.
 create or replace view public.prize_awards_public
 with (security_barrier = true) as
-select a.tournament_id, r.team_name, a.award_label, a.amount,
-       a.payment_status, a.published_at, a.paid_at
+select a.tournament_id, t.title as tournament_title, r.team_name,
+       a.award_label, a.amount, a.payment_status, a.published_at, a.paid_at
 from public.tournament_prize_awards a
 join public.tournaments t on t.id = a.tournament_id
 join public.registrations r on r.id = a.registration_id
