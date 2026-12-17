@@ -84,6 +84,8 @@ export default async function TournamentPage({
     { data: matches },
     { data: results },
     { data: teams, error: teamsError },
+    { data: prizeTiers },
+    { data: prizeAwards },
   ] = await Promise.all([
     sb
       .from('matches')
@@ -92,16 +94,20 @@ export default async function TournamentPage({
       .order('match_no'),
 
     sb
-      .from('results_public')
-      .select('team_name,placement,points,kills')
+      .from('tournament_round_standings_public')
+      .select('team_name,rank,total_points,total_kills,rounds_played')
       .eq('tournament_id', t.id)
-      .order('placement'),
+      .order('rank'),
 
     sb
       .from('registration_teams_public')
       .select('team_name,status')
       .eq('tournament_id', t.id)
       .order('team_name'),
+
+    sb.from('prize_tiers_public').select('label,amount,sort_order').eq('tournament_id', t.id).order('sort_order'),
+
+    sb.from('prize_awards_public').select('team_name,award_label,amount,payment_status').eq('tournament_id', t.id),
   ]);
 
   const publicTeams = (teams ?? []) as PublicTeam[];
@@ -426,32 +432,52 @@ export default async function TournamentPage({
             </section>
           )}
 
-          {/* RESULTS */}
+          {/* ANNOUNCED PRIZE POOL */}
+          {!!prizeTiers?.length && (
+            <section className="card min-w-0 border border-amber-300/20">
+              <p className="text-[10px] font-black tracking-[0.2em] text-amber-300">PRIZE POOL</p>
+              <h2 className="mt-1 mb-4 text-xl font-black">Prize distribution</h2>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {prizeTiers.map((prize:any) => (
+                  <div key={prize.sort_order} className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                    <span className="font-bold text-slate-200">{prize.label}</span>
+                    <strong className="text-lg text-amber-200">₹{Number(prize.amount).toLocaleString('en-IN')}</strong>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* FINAL LEADERBOARD */}
           {!!results?.length && (
             <section className="card min-w-0">
-              <h2 className="mb-4 text-xl font-black">Results</h2>
-              <div className="overflow-x-auto" role="region" aria-label="Tournament results table" tabIndex={0}>
-                <table className="w-full min-w-[480px]">
-                  <thead>
-                    <tr>
-                      <th>Place</th>
-                      <th>Team</th>
-                      <th>Points</th>
-                      <th>Kills</th>
+              <p className="text-[10px] font-black tracking-[0.2em] text-cyan-300">FINAL STANDINGS</p>
+              <h2 className="mt-1 mb-4 text-xl font-black">Tournament leaderboard</h2>
+              <div className="overflow-x-auto" role="region" aria-label="Tournament leaderboard" tabIndex={0}>
+                <table className="w-full min-w-[520px]">
+                  <thead><tr><th>Rank</th><th>Team</th><th>Points</th><th>Kills</th><th>Rounds</th></tr></thead>
+                  <tbody>{results.map((row:any) => (
+                    <tr key={row.team_name}>
+                      <td><b>{Number(row.rank)===1?'🏆':Number(row.rank)===2?'🥈':Number(row.rank)===3?'🥉':`#${row.rank}`}</b></td>
+                      <td>{row.team_name}</td><td>{row.total_points}</td><td>{row.total_kills}</td><td>{row.rounds_played}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {results.map((r) => (
-                      <tr key={r.team_name}>
-                        <td><b>#{r.placement}</b></td>
-                        <td>{r.team_name}</td>
-                        <td>{r.points}</td>
-                        <td>{r.kills}</td>
-                      </tr>
-                    ))}
-                  </tbody>
+                  ))}</tbody>
                 </table>
               </div>
+            </section>
+          )}
+
+          {/* VERIFIED WINNERS */}
+          {!!prizeAwards?.length && (
+            <section className="card min-w-0 border border-emerald-400/20">
+              <p className="text-[10px] font-black tracking-[0.2em] text-emerald-300">VERIFIED WINNERS</p>
+              <h2 className="mt-1 mb-4 text-xl font-black">Prize awards</h2>
+              <div className="space-y-2">{prizeAwards.map((award:any,index:number)=>(
+                <div key={award.team_name+award.award_label} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                  <div><p className="font-bold text-white">{award.team_name}</p><p className="text-xs text-slate-400">{award.award_label}</p></div>
+                  <div className="text-right"><p className="text-lg font-black text-emerald-300">₹{Number(award.amount).toLocaleString('en-IN')}</p><p className="text-[10px] uppercase tracking-wider text-slate-400">Payment {award.payment_status}</p></div>
+                </div>
+              ))}</div>
             </section>
           )}
         </div>
