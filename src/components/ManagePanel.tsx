@@ -79,6 +79,18 @@ export default function ManagePanel({ tid, matches, teams, roundResults, prizeTi
       await adminApi('prize_tiers','POST',{tournament_id:tid,label:tier.label,amount,sort_order:tier.id?tier.sort_order:nextOrder++});
     }
   },'Prize pool saved and visible on registration');
+  const assignPrizesByLeaderboard = () => {
+    const ranked = [...totals].sort((a,b)=>b.points-a.points || b.kills-a.kills);
+    const orderedTiers = [...tierRows].sort((a,b)=>a.sort_order-b.sort_order);
+    const next: typeof awardRows = {};
+    teams.forEach(team => { next[team.id] = { amount:'0', label:'Tournament prize', payment_status:'pending', published:false }; });
+    orderedTiers.forEach((tier,index) => {
+      const winner = ranked[index];
+      if(winner && Number(tier.amount)>0) next[winner.id] = { amount:String(tier.amount), label:tier.label, payment_status:'pending', published:false };
+    });
+    setAwardRows(next);
+    setMessage(orderedTiers.length ? 'Prize amounts mapped to leaderboard positions. Review and save the awards.' : 'Configure and save prize positions first.');
+  };
   const saveAwards = () => run(async()=>{
     if(tournamentStatus!=='completed') throw new Error('Complete the tournament before assigning final awards.');
     for(const team of teams){
@@ -132,6 +144,7 @@ export default function ManagePanel({ tid, matches, teams, roundResults, prizeTi
       </div>
       <div className="card grid gap-4"><div><h2 className="text-xl font-black">Finalize winners & payments</h2><p className="mt-1 text-sm text-muted">Choose only the teams you want to reward. Set zero for teams receiving no prize. Awards can be published only after completion.</p></div>
         {tournamentStatus!=='completed'?<div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-3"><p className="text-sm text-amber-200">Tournament is not completed yet. Finish scoring, then mark it completed to unlock winner publication.</p><button className="btn mt-3" disabled={busy} onClick={setTournamentStatus}>Mark tournament completed</button></div>:<p className="text-sm text-emerald-300">Tournament completed. You can now publish verified winners and results.</p>}
+        <div className="flex flex-wrap items-center gap-2"><button type="button" className="btn secondary" onClick={assignPrizesByLeaderboard} disabled={!tierRows.length||!totals.length}>Auto-assign by leaderboard</button><span className="text-xs text-muted">Prize position 1 goes to rank 1; position 2 to rank 2, etc. You can edit every amount manually.</span></div>
         <div className="overflow-x-auto"><table><thead><tr><th>Team</th><th>Prize label</th><th>Amount ₹</th><th>Payment</th><th>Publish</th></tr></thead><tbody>
           {teams.map(team=><tr key={team.id}><td><b>{team.team_name}</b></td><td><input className="input !min-w-32" value={awardRows[team.id]?.label??'Winner'} onChange={e=>setAwardRows(prev=>({...prev,[team.id]:{...prev[team.id],label:e.target.value}}))}/></td><td><input type="number" min="0" className="input !w-28" value={awardRows[team.id]?.amount??'0'} onChange={e=>setAwardRows(prev=>({...prev,[team.id]:{...prev[team.id],amount:e.target.value}}))}/></td><td><select className="input !min-w-28" value={awardRows[team.id]?.payment_status??'pending'} onChange={e=>setAwardRows(prev=>({...prev,[team.id]:{...prev[team.id],payment_status:e.target.value}}))}>{['pending','processing','paid'].map(s=><option key={s}>{s}</option>)}</select></td><td><input aria-label={`Publish prize for ${team.team_name}`} type="checkbox" checked={awardRows[team.id]?.published??false} onChange={e=>setAwardRows(prev=>({...prev,[team.id]:{...prev[team.id],published:e.target.checked}}))}/></td></tr>)}
           {!teams.length&&<tr><td colSpan={5} className="text-muted">Approve teams before assigning prizes.</td></tr>}
