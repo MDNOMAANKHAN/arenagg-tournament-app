@@ -53,7 +53,13 @@ async function handle(req: NextRequest, resource: string, op: 'create' | 'update
   if (op === 'remove') {
     const id = uuid.safeParse(req.nextUrl.searchParams.get('id'));
     if (!id.success) return bad('Invalid id');
-    if (resource === 'prize_awards' && (p.data as Record<string, unknown>).published === true) {
+    if (resource === 'round_results' && (p.data as Record<string, unknown>).published === true) {
+    const { data: score } = await admin.sb.from('tournament_round_results').select('tournament_id').eq('id', pid.data).maybeSingle();
+    if (!score) return bad('Round score not found.', 404);
+    const { data: tournament } = await admin.sb.from('tournaments').select('status').eq('id', score.tournament_id).maybeSingle();
+    if (tournament?.status !== 'completed') return bad('Complete the tournament before publishing round scores.', 409);
+  }
+  if (resource === 'prize_awards' && (p.data as Record<string, unknown>).published === true) {
     const { data: award } = await admin.sb.from('tournament_prize_awards').select('tournament_id').eq('id', pid.data).maybeSingle();
     if (!award) return bad('Prize award not found.', 404);
     const { data: tournament } = await admin.sb.from('tournaments').select('status').eq('id', award.tournament_id).maybeSingle();
@@ -80,11 +86,13 @@ async function handle(req: NextRequest, resource: string, op: 'create' | 'update
     if (!p.success) return bad(p.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '), 422);
     if (resource === 'round_results') {
       const result = p.data as z.infer<typeof roundResultSchema>;
-      const [{ data: match }, { data: registration }] = await Promise.all([
+      const [{ data: match }, { data: registration }, { data: tournament }] = await Promise.all([
         admin.sb.from('matches').select('id').eq('id', result.match_id).eq('tournament_id', result.tournament_id).maybeSingle(),
         admin.sb.from('registrations').select('id').eq('id', result.registration_id).eq('tournament_id', result.tournament_id).eq('status', 'approved').maybeSingle(),
+        admin.sb.from('tournaments').select('status').eq('id', result.tournament_id).maybeSingle(),
       ]);
-      if (!match || !registration) return bad('Choose a round and an approved team from this tournament.', 422);
+      if (!match || !registration || !tournament) return bad('Choose a round and an approved team from this tournament.', 422);
+      if (result.published && tournament.status !== 'completed') return bad('Complete the tournament before publishing round scores.', 409);
     }
     if (resource === 'prize_awards') {
       const award = p.data as z.infer<typeof prizeAwardSchema>;
