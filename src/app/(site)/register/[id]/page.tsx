@@ -36,6 +36,11 @@ export default async function RegisterPage({
 
   const t = data as PublicTournament;
   const s = slotInfo(t);
+  const { data: prizeTiers } = await (await supabaseServer())
+    .from('prize_tiers_public')
+    .select('label,amount,sort_order')
+    .eq('tournament_id', t.id)
+    .order('sort_order');
 
   return (
     <main className="wrap py-10">
@@ -66,6 +71,23 @@ export default async function RegisterPage({
             <div><p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Slots</p><p className="mt-1 text-xs font-extrabold text-white sm:text-sm">{Math.max(0, t.max_teams - t.registered)} left</p></div>
           </div>
 
+          {prizeTiers?.length ? (
+            <section className="rise mb-7 w-full rounded-2xl border border-amber-300/20 bg-gradient-to-br from-amber-400/[0.08] to-cyan-400/[0.04] p-5 text-left">
+              <div className="flex items-center justify-between gap-3">
+                <div><p className="text-[10px] font-black tracking-[0.2em] text-amber-300">PRIZE POOL</p><h2 className="mt-1 text-xl font-black text-white">Win your share</h2></div>
+                <span className="rounded-full border border-amber-300/20 px-3 py-1 text-[10px] font-bold text-amber-200">ANNOUNCED</span>
+              </div>
+              <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                {prizeTiers.map((prize:any) => (
+                  <div key={prize.sort_order} className="flex items-center justify-between rounded-xl border border-white/10 bg-black/20 px-4 py-3">
+                    <span className="text-sm font-bold text-slate-200">{prize.label}</span>
+                    <strong className="text-lg text-amber-200">₹{Number(prize.amount).toLocaleString('en-IN')}</strong>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 text-xs text-slate-400">Prize distribution announced by the tournament organizer.</p>
+            </section>
+          ) : null}
         </header>
 
         {/* REGISTRATION FORM */}
