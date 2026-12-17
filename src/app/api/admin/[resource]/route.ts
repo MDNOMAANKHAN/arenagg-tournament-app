@@ -3,12 +3,31 @@ import { z } from 'zod';
 import { getAdmin } from '@/lib/auth';
 import { tournamentSchema, matchSchema, resultSchema, regStatusSchema } from '@/lib/validation';
 
+const roundResultSchema = z.object({
+  tournament_id: z.string().uuid(), match_id: z.string().uuid(),
+  registration_id: z.string().uuid(), placement: z.number().int().positive().nullable().optional(),
+  points: z.number().int().min(0), kills: z.number().int().min(0), published: z.boolean().default(false),
+});
+const prizeTierSchema = z.object({
+  tournament_id: z.string().uuid(), label: z.string().trim().min(1).max(60),
+  amount: z.number().min(0).max(100000000), sort_order: z.number().int().positive(),
+});
+const prizeAwardSchema = z.object({
+  tournament_id: z.string().uuid(), registration_id: z.string().uuid(),
+  award_label: z.string().trim().min(1).max(80), amount: z.number().min(0).max(100000000),
+  payment_status: z.enum(['pending','processing','paid']).default('pending'),
+  payment_reference: z.string().max(200).nullable().optional(), published: z.boolean().default(false),
+});
+
 type Cfg = { table: string; create?: z.ZodTypeAny; update?: z.ZodTypeAny; remove?: boolean; conflict?: string };
 const R: Record<string, Cfg> = {
   tournaments: { table: 'tournaments', create: tournamentSchema, update: tournamentSchema.partial(), remove: true },
   registrations: { table: 'registrations', update: regStatusSchema },
   matches: { table: 'matches', create: matchSchema, update: matchSchema.partial(), remove: true },
   results: { table: 'tournament_results', create: resultSchema, conflict: 'tournament_id,registration_id', remove: true },
+  round_results: { table: 'tournament_round_results', create: roundResultSchema, update: roundResultSchema.omit({ tournament_id: true }).partial(), conflict: 'match_id,registration_id', remove: true },
+  prize_tiers: { table: 'tournament_prize_tiers', create: prizeTierSchema, update: prizeTierSchema.omit({ tournament_id: true }).partial(), conflict: 'tournament_id,sort_order', remove: true },
+  prize_awards: { table: 'tournament_prize_awards', create: prizeAwardSchema, update: prizeAwardSchema.omit({ tournament_id: true, registration_id: true }).partial(), conflict: 'tournament_id,registration_id,award_label', remove: true },
 };
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
@@ -34,7 +53,13 @@ async function handle(req: NextRequest, resource: string, op: 'create' | 'update
   if (op === 'remove') {
     const id = uuid.safeParse(req.nextUrl.searchParams.get('id'));
     if (!id.success) return bad('Invalid id');
-    if (resource === 'tournaments') {
+    if (resource === 'prize_awards' && (p.data as Record<string, unknown>).published === true) {
+    const { data: award } = await admin.sb.from('tournament_prize_awards').select('tournament_id').eq('id', pid.data).maybeSingle();
+    if (!award) return bad('Prize award not found.', 404);
+    const { data: tournament } = await admin.sb.from('tournaments').select('status').eq('id', award.tournament_id).maybeSingle();
+    if (tournament?.status !== 'completed') return bad('Complete the tournament before publishing prize awards.', 409);
+  }
+  if (resource === 'tournaments') {
       const { data: tournament, error: lookupError } = await admin.sb
         .from('tournaments')
         .select('status')
@@ -53,6 +78,23 @@ async function handle(req: NextRequest, resource: string, op: 'create' | 'update
   if (op === 'create') {
     const p = cfg.create!.safeParse(body);
     if (!p.success) return bad(p.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '), 422);
+    if (resource === 'round_results') {
+      const result = p.data as z.infer<typeof roundResultSchema>;
+      const [{ data: match }, { data: registration }] = await Promise.all([
+        admin.sb.from('matches').select('id').eq('id', result.match_id).eq('tournament_id', result.tournament_id).maybeSingle(),
+        admin.sb.from('registrations').select('id').eq('id', result.registration_id).eq('tournament_id', result.tournament_id).eq('status', 'approved').maybeSingle(),
+      ]);
+      if (!match || !registration) return bad('Choose a round and an approved team from this tournament.', 422);
+    }
+    if (resource === 'prize_awards') {
+      const award = p.data as z.infer<typeof prizeAwardSchema>;
+      const [{ data: registration }, { data: tournament }] = await Promise.all([
+        admin.sb.from('registrations').select('id').eq('id', award.registration_id).eq('tournament_id', award.tournament_id).eq('status', 'approved').maybeSingle(),
+        admin.sb.from('tournaments').select('status').eq('id', award.tournament_id).maybeSingle(),
+      ]);
+      if (!registration || !tournament) return bad('Choose an approved team in this tournament.', 422);
+      if (award.published && tournament.status !== 'completed') return bad('Complete the tournament before publishing prize awards.', 409);
+    }
     if (resource === 'results') {
       const result = p.data as z.infer<typeof resultSchema>;
       const { data: registration, error: registrationError } = await admin.sb.from('registrations').select('id').eq('id', result.registration_id).eq('tournament_id', result.tournament_id).eq('status', 'approved').maybeSingle();
