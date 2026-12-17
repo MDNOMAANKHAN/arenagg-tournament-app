@@ -82,7 +82,8 @@ export default async function TournamentPage({
 
   const [
     { data: matches },
-    { data: results },
+    { data: roundStandings },
+    { data: legacyResults },
     { data: teams, error: teamsError },
     { data: prizeTiers },
     { data: prizeAwards },
@@ -99,6 +100,14 @@ export default async function TournamentPage({
       .eq('tournament_id', t.id)
       .order('rank'),
 
+    // Keep results from tournaments created before the round-scoring feature.
+    // This also preserves public results while the additive migration is pending.
+    sb
+      .from('results_public')
+      .select('team_name,placement,points,kills')
+      .eq('tournament_id', t.id)
+      .order('placement'),
+
     sb
       .from('registration_teams_public')
       .select('team_name,status')
@@ -109,6 +118,16 @@ export default async function TournamentPage({
 
     sb.from('prize_awards_public').select('team_name,award_label,amount,payment_status').eq('tournament_id', t.id),
   ]);
+
+  const results = roundStandings?.length
+    ? roundStandings
+    : (legacyResults ?? []).map((row) => ({
+        team_name: row.team_name,
+        rank: row.placement,
+        total_points: row.points,
+        total_kills: row.kills,
+        rounds_played: 1,
+      }));
 
   const publicTeams = (teams ?? []) as PublicTeam[];
 
