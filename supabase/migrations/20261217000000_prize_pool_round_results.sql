@@ -1,20 +1,22 @@
--- Tournament rounds, configurable prize pool and verified prize publication.
+-- Private configurable prize pool and round-by-round team scoring.
 -- Apply in Supabase SQL Editor after the existing tournament-engine migrations.
 
-alter table public.tournament_results
-  add column if not exists match_id uuid references public.matches(id) on delete cascade;
+create table if not exists public.tournament_round_results (
+  id uuid primary key default gen_random_uuid(),
+  tournament_id uuid not null references public.tournaments(id) on delete cascade,
+  match_id uuid not null references public.matches(id) on delete cascade,
+  registration_id uuid not null references public.registrations(id) on delete cascade,
+  placement integer check(placement is null or placement > 0),
+  points integer not null default 0 check(points >= 0),
+  kills integer not null default 0 check(kills >= 0),
+  published boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique(match_id, registration_id)
+);
 
--- Preserve existing legacy tournament-level results while allowing one result per
--- approved team per match/round. New round results always carry match_id.
-alter table public.tournament_results
-  drop constraint if exists tournament_results_tournament_id_registration_id_key;
-
-create unique index if not exists tournament_results_match_registration_uidx
-  on public.tournament_results(match_id, registration_id)
-  where match_id is not null;
-
-create index if not exists tournament_results_tournament_match_idx
-  on public.tournament_results(tournament_id, match_id);
+create index if not exists tournament_round_results_standings_idx
+  on public.tournament_round_results(tournament_id, registration_id, published);
 
 create table if not exists public.tournament_prize_tiers (
   id uuid primary key default gen_random_uuid(),
@@ -49,10 +51,16 @@ create index if not exists tournament_prize_tiers_order_idx
 create index if not exists tournament_prize_awards_public_idx
   on public.tournament_prize_awards(tournament_id, published, registration_id);
 
+alter table public.tournament_round_results enable row level security;
 alter table public.tournament_prize_tiers enable row level security;
 alter table public.tournament_prize_awards enable row level security;
-revoke all on public.tournament_prize_tiers, public.tournament_prize_awards from anon, authenticated;
-grant select, insert, update, delete on public.tournament_prize_tiers, public.tournament_prize_awards to authenticated;
+
+revoke all on public.tournament_round_results, public.tournament_prize_tiers, public.tournament_prize_awards from anon, authenticated;
+grant select, insert, update, delete on public.tournament_round_results, public.tournament_prize_tiers, public.tournament_prize_awards to authenticated;
+
+drop policy if exists round_results_admin_all on public.tournament_round_results;
+create policy round_results_admin_all on public.tournament_round_results
+  for all to authenticated using(public.is_admin()) with check(public.is_admin());
 
 drop policy if exists prize_tiers_admin_all on public.tournament_prize_tiers;
 create policy prize_tiers_admin_all on public.tournament_prize_tiers
@@ -62,8 +70,8 @@ drop policy if exists prize_awards_admin_all on public.tournament_prize_awards;
 create policy prize_awards_admin_all on public.tournament_prize_awards
   for all to authenticated using(public.is_admin()) with check(public.is_admin());
 
--- Public awards are visible only after the tournament is completed AND the
--- organizer explicitly publishes the award. Never expose draft prize tiers.
+-- Players and visitors see award amounts only after the tournament is completed
+-- and the organizer explicitly publishes each award.
 create or replace view public.prize_awards_public
 with (security_barrier = true) as
 select a.tournament_id, t.title as tournament_title, r.team_name,
@@ -77,19 +85,17 @@ where t.status = 'completed'
 
 grant select on public.prize_awards_public to anon, authenticated;
 
--- Rebuild public results as round-aware cumulative standings. Only published
--- result rows are included; per-round admin drafts remain private.
-create or replace view public.results_public
+-- Public cumulative standings include only explicitly published round scores.
+create or replace view public.tournament_round_standings_public
 with (security_barrier = true) as
-select tr.tournament_id, t.title, g.name as game_name, g.slug as game_slug,
-       r.team_name, min(tr.placement) as placement,
-       sum(tr.points)::integer as points, sum(tr.kills)::integer as kills
-from public.tournament_results tr
-join public.tournaments t on t.id = tr.tournament_id
-join public.games g on g.id = t.game_id
-join public.registrations r on r.id = tr.registration_id
-where tr.published = true and r.status = 'approved'
-group by tr.tournament_id, t.title, g.name, g.slug, r.id, r.team_name;
+select rr.tournament_id, r.id as registration_id, r.team_name,
+       sum(rr.points)::integer as total_points,
+       sum(rr.kills)::integer as total_kills,
+       count(distinct rr.match_id)::integer as rounds_played
+from public.tournament_round_results rr
+join public.tournaments t on t.id = rr.tournament_id
+join public.registrations r on r.id = rr.registration_id
+where rr.published = true and r.status = 'approved'
+group by rr.tournament_id, r.id, r.team_name;
 
--- Admin-only management is enforced by RLS above. The public view intentionally
--- contains only published awards and no player contact/game IDs/payment evidence.
+grant select on public.tournament_round_standings_public to anon, authenticated;
