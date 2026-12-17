@@ -12,9 +12,10 @@ type PrizeTier = { id: string; label: string; amount: number; sort_order: number
 type PrizeAward = { id: string; registration_id: string; award_label: string; amount: number; payment_status: 'pending'|'processing'|'paid'; payment_reference?: string | null; published: boolean };
 type RoundResult = { id: string; match_id: string; registration_id: string; placement: number | null; points: number; kills: number; published: boolean };
 
-export default function ManagePanel({ tid, matches, teams, roundResults, prizeTiers, prizeAwards, tournamentStatus }: {
+export default function ManagePanel({ tid, matches, teams, roundResults, prizeTiers, prizeAwards, tournamentStatus, featureSchemaReady }: {
   tid: string; matches: Match[]; teams: Team[]; roundResults: RoundResult[];
   prizeTiers: PrizeTier[]; prizeAwards: PrizeAward[]; tournamentStatus: string;
+  featureSchemaReady: boolean;
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<'rounds'|'scores'|'prizes'>('rounds');
@@ -108,6 +109,10 @@ export default function ManagePanel({ tid, matches, teams, roundResults, prizeTi
       <div><p className="text-xs font-black uppercase tracking-widest text-cyan-300">Tournament control</p><p className="mt-1 text-sm text-slate-300">Manage rounds, cumulative points, advertised prizes and final winners.</p></div>
       <span className="rounded-full border border-white/10 px-3 py-1 text-xs font-bold uppercase">{tournamentStatus}</span>
     </div>
+    {!featureSchemaReady && <div role="alert" className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-100">
+      <b>Tournament scoring and prize tools are not ready yet.</b>
+      <p className="mt-1 text-amber-100/80">The required Supabase migration has not been detected or the new tables are not accessible. Round scoring, prize setup and winner publication are disabled until the database is updated. Existing registration and entry-payment features are kept separate.</p>
+    </div>}
     <div className="grid grid-cols-3 gap-2 rounded-xl border border-white/10 bg-white/[0.035] p-1" role="tablist" aria-label="Tournament management">
       {([['rounds','Rounds'],['scores','Team scores'],['prizes','Prize pool & winners']] as const).map(([key,label])=><button key={key} type="button" role="tab" aria-selected={tab===key} onClick={()=>setTab(key)} className={'rounded-lg px-2 py-3 text-xs sm:text-sm font-bold '+(tab===key?'bg-cyan-400/15 text-cyan-200':'text-slate-400 hover:text-white')}>{label}</button>)}
     </div>
@@ -123,12 +128,12 @@ export default function ManagePanel({ tid, matches, teams, roundResults, prizeTi
         <div><label className="l">Round number</label><input name="match_no" type="number" min="1" defaultValue={matches.length+1} className="input" required /></div>
         <div><label className="l">Date & time</label><input name="scheduled_at" type="datetime-local" className="input"/></div>
         <div><label className="l">Status</label><select name="status" className="input"><option>scheduled</option><option>live</option><option>completed</option><option>cancelled</option></select></div>
-        <button className="btn" disabled={busy}>Add round</button>
+        <button className="btn" disabled={busy||!featureSchemaReady}>Add round</button>
       </form>
     </section>}
     {tab==='scores'&&<section className="card grid gap-4">
       <div><h2 className="text-xl font-black">Round scores & leaderboard</h2><p className="mt-1 text-sm text-muted">Enter each team's placement, kills and points separately for every round. Cumulative totals update from all saved rounds.</p></div>
-      <div className="flex flex-wrap items-end gap-3"><div className="min-w-56 flex-1"><label className="l">Choose round</label><select className="input" value={selectedMatch} onChange={e=>setSelectedMatch(e.target.value)}><option value="">Select a round</option>{matches.map(m=><option key={m.id} value={m.id}>{m.match_no}. {m.round_label}</option>)}</select></div><button className="btn" disabled={busy||!selectedMatch||!teams.length} onClick={()=>saveScores(false)}>Save round scores</button><button className="btn secondary" disabled={busy||!selectedMatch||!teams.length||tournamentStatus!=='completed'} onClick={publishAllScores}>Publish this round</button></div>
+      <div className="flex flex-wrap items-end gap-3"><div className="min-w-56 flex-1"><label className="l">Choose round</label><select className="input" value={selectedMatch} onChange={e=>setSelectedMatch(e.target.value)}><option value="">Select a round</option>{matches.map(m=><option key={m.id} value={m.id}>{m.match_no}. {m.round_label}</option>)}</select></div><button className="btn" disabled={busy||!featureSchemaReady||!selectedMatch||!teams.length} onClick={()=>saveScores(false)}>Save round scores</button><button className="btn secondary" disabled={busy||!featureSchemaReady||!selectedMatch||!teams.length||tournamentStatus!=='completed'} onClick={publishAllScores}>Publish this round</button></div>
       {!selectedMatch?<p className="text-sm text-muted">Add a round first.</p>:<div className="overflow-x-auto"><table><thead><tr><th>Team</th><th>Placement</th><th>Kills</th><th>Points</th></tr></thead><tbody>
         {teams.map(team=><tr key={team.id}><td><b>{team.team_name}</b></td>{(['placement','kills','points'] as const).map(key=><td key={key}><input type="number" min={key==='placement'?1:0} step="1" className="input !w-24 !py-1.5" value={currentRows[team.id]?.[key]??''} onChange={e=>setScores(prev=>({...prev,[selectedMatch]:{...currentRows,[team.id]:{...currentRows[team.id],[key]:e.target.value}}}))}/></td>)}</tr>)}
         {!teams.length&&<tr><td colSpan={4} className="text-muted">Approve registrations to enter scores.</td></tr>}
@@ -139,17 +144,17 @@ export default function ManagePanel({ tid, matches, teams, roundResults, prizeTi
     {tab==='prizes'&&<section className="grid gap-5">
       <div className="card grid gap-4"><div><h2 className="text-xl font-black">Advertised prize pool</h2><p className="mt-1 text-sm text-muted">These amounts are visible to everyone on the tournament and registration pages before they register.</p></div>
         <div className="grid gap-3">{tierRows.map((tier,index)=><div key={tier.id||index} className="grid grid-cols-[1fr_130px_auto] items-end gap-2"><div><label className="l">Position / award</label><input className="input" value={tier.label} onChange={e=>setTierRows(prev=>prev.map((x,i)=>i===index?{...x,label:e.target.value}:x))}/></div><div><label className="l">Prize (₹)</label><input type="number" min="0" className="input" value={tier.amount} onChange={e=>setTierRows(prev=>prev.map((x,i)=>i===index?{...x,amount:e.target.value}:x))}/></div><button className="btn danger" type="button" onClick={()=>setTierRows(prev=>prev.filter((_,i)=>i!==index))}>Remove</button></div>)}</div>
-        <div className="flex flex-wrap gap-2"><button className="btn secondary" type="button" onClick={()=>setTierRows(prev=>[...prev,{id:'',label:`Position ${prev.length+1}`,amount:'0',sort_order:Math.max(0,...prev.map(x=>x.sort_order))+1}])}>Add prize position</button><button className="btn" disabled={busy} onClick={savePrizes}>Save public prize pool</button></div>
+        <div className="flex flex-wrap gap-2"><button className="btn secondary" type="button" disabled={!featureSchemaReady} onClick={()=>setTierRows(prev=>[...prev,{id:'',label:`Position ${prev.length+1}`,amount:'0',sort_order:Math.max(0,...prev.map(x=>x.sort_order))+1}])}>Add prize position</button><button className="btn" disabled={busy||!featureSchemaReady} onClick={savePrizes}>Save public prize pool</button></div>
 
       </div>
       <div className="card grid gap-4"><div><h2 className="text-xl font-black">Finalize winners & payments</h2><p className="mt-1 text-sm text-muted">Choose only the teams you want to reward. Set zero for teams receiving no prize. Awards can be published only after completion.</p></div>
-        {tournamentStatus!=='completed'?<div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-3"><p className="text-sm text-amber-200">Tournament is not completed yet. Finish scoring, then mark it completed to unlock winner publication.</p><button className="btn mt-3" disabled={busy} onClick={setTournamentStatus}>Mark tournament completed</button></div>:<p className="text-sm text-emerald-300">Tournament completed. You can now publish verified winners and results.</p>}
-        <div className="flex flex-wrap items-center gap-2"><button type="button" className="btn secondary" onClick={assignPrizesByLeaderboard} disabled={!tierRows.length||!totals.length}>Auto-assign by leaderboard</button><span className="text-xs text-muted">Prize position 1 goes to rank 1; position 2 to rank 2, etc. You can edit every amount manually.</span></div>
+        {tournamentStatus!=='completed'?<div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-3"><p className="text-sm text-amber-200">Tournament is not completed yet. Finish scoring, then mark it completed to unlock winner publication.</p><button className="btn mt-3" disabled={busy||!featureSchemaReady} onClick={setTournamentStatus}>Mark tournament completed</button></div>:<p className="text-sm text-emerald-300">Tournament completed. You can now publish verified winners and results.</p>}
+        <div className="flex flex-wrap items-center gap-2"><button type="button" className="btn secondary" onClick={assignPrizesByLeaderboard} disabled={!featureSchemaReady||!tierRows.length||!totals.length}>Auto-assign by leaderboard</button><span className="text-xs text-muted">Prize position 1 goes to rank 1; position 2 to rank 2, etc. You can edit every amount manually.</span></div>
         <div className="overflow-x-auto"><table><thead><tr><th>Team</th><th>Prize label</th><th>Amount ₹</th><th>Payment</th><th>Publish</th></tr></thead><tbody>
           {teams.map(team=><tr key={team.id}><td><b>{team.team_name}</b></td><td><input className="input !min-w-32" value={awardRows[team.id]?.label??'Winner'} onChange={e=>setAwardRows(prev=>({...prev,[team.id]:{...prev[team.id],label:e.target.value}}))}/></td><td><input type="number" min="0" className="input !w-28" value={awardRows[team.id]?.amount??'0'} onChange={e=>setAwardRows(prev=>({...prev,[team.id]:{...prev[team.id],amount:e.target.value}}))}/></td><td><select className="input !min-w-28" value={awardRows[team.id]?.payment_status??'pending'} onChange={e=>setAwardRows(prev=>({...prev,[team.id]:{...prev[team.id],payment_status:e.target.value}}))}>{['pending','processing','paid'].map(s=><option key={s}>{s}</option>)}</select></td><td><input aria-label={`Publish prize for ${team.team_name}`} type="checkbox" checked={awardRows[team.id]?.published??false} onChange={e=>setAwardRows(prev=>({...prev,[team.id]:{...prev[team.id],published:e.target.checked}}))}/></td></tr>)}
           {!teams.length&&<tr><td colSpan={5} className="text-muted">Approve teams before assigning prizes.</td></tr>}
         </tbody></table></div>
-        <button className="btn" disabled={busy||tournamentStatus!=='completed'||!teams.length} onClick={saveAwards}>Save winner awards & publication</button>
+        <button className="btn" disabled={busy||!featureSchemaReady||tournamentStatus!=='completed'||!teams.length} onClick={saveAwards}>Save winner awards & publication</button>
       </div>
     </section>}
   </div>;
