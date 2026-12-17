@@ -38,8 +38,8 @@ export default function ManagePanel({ tid, matches, teams, roundResults, prizeTi
     });
     return out;
   }, [teams, roundResults, selectedMatch]);
-  const [scores, setScores] = useState<Record<string,Score>>({});
-  const rows = scores[selectedMatch] ? scores : {...scores, [selectedMatch]: activeScores};
+  const [scores, setScores] = useState<Record<string,Record<string,Score>>>({});
+  const rows: Record<string,Record<string,Score>> = scores[selectedMatch] ? scores : {...scores, [selectedMatch]: activeScores};
   const currentRows = rows[selectedMatch] ?? activeScores;
   const totals = useMemo(() => teams.map(team => {
     const own = roundResults.filter(x => x.registration_id === team.id);
