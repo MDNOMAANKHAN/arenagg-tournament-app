@@ -97,7 +97,21 @@ from (
          count(distinct rr.match_id)::integer as rounds_played
   from public.tournament_round_results rr
   join public.registrations r on r.id = rr.registration_id
-  where rr.published = true and r.status = 'approved'
+  join public.tournaments t on t.id = rr.tournament_id
+  where rr.published = true and t.status = 'completed' and r.status = 'approved'
   group by rr.tournament_id, rr.registration_id, r.team_name
 ) totals;
 grant select on public.tournament_round_standings_public to anon, authenticated;
+
+-- Set audit timestamps when an admin publishes an award or marks it paid.
+create or replace function public.stamp_tournament_award() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  new.updated_at = now();
+  if new.published and (tg_op = 'INSERT' or not old.published) then new.published_at = now(); end if;
+  if new.payment_status = 'paid' and (tg_op = 'INSERT' or old.payment_status <> 'paid') then new.paid_at = now(); end if;
+  return new;
+end $$;
+drop trigger if exists trg_stamp_tournament_award on public.tournament_prize_awards;
+create trigger trg_stamp_tournament_award before insert or update on public.tournament_prize_awards
+for each row execute function public.stamp_tournament_award();
