@@ -85,6 +85,7 @@ export default function ManagePanel({ tid, matches, teams, roundResults, prizeTi
       const row=awardRows[team.id]; const amount=Number(row.amount);
       if(!Number.isFinite(amount)||amount<0||!row.label.trim()) throw new Error('Check award details for '+team.team_name);
       const existing=prizeAwards.find(x=>x.registration_id===team.id);
+      if(amount===0){ if(existing) await adminApi('prize_awards','DELETE',undefined,`?id=${existing.id}`); continue; }
       await adminApi('prize_awards', existing?'PATCH':'POST', existing?{id:existing.id,award_label:row.label,amount,payment_status:row.payment_status,published:row.published}:{tournament_id:tid,registration_id:team.id,award_label:row.label,amount,payment_status:row.payment_status,published:row.published});
     }
   },'Winner awards saved');
