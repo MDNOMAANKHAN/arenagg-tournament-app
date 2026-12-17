@@ -70,10 +70,13 @@ export default function ManagePanel({ tid, matches, teams, roundResults, prizeTi
     }
   },publish?'Round scores published':'Round scores saved privately');
   const savePrizes = () => run(async()=>{
+    const retained = new Set(tierRows.map(x=>x.id).filter(Boolean));
+    for(const existing of prizeTiers) if(!retained.has(existing.id)) await adminApi('prize_tiers','DELETE',undefined,`?id=${existing.id}`);
+    let nextOrder = Math.max(0,...prizeTiers.map(x=>x.sort_order))+1;
     for(const tier of tierRows){
       const amount=Number(tier.amount);
       if(!tier.label.trim()||!Number.isFinite(amount)||amount<0) throw new Error('Check prize labels and amounts.');
-      await adminApi('prize_tiers','POST',{tournament_id:tid,label:tier.label,amount,sort_order:tier.sort_order});
+      await adminApi('prize_tiers','POST',{tournament_id:tid,label:tier.label,amount,sort_order:tier.id?tier.sort_order:nextOrder++});
     }
   },'Prize pool saved and visible on registration');
   const saveAwards = () => run(async()=>{
@@ -124,7 +127,7 @@ export default function ManagePanel({ tid, matches, teams, roundResults, prizeTi
       <div className="card grid gap-4"><div><h2 className="text-xl font-black">Advertised prize pool</h2><p className="mt-1 text-sm text-muted">These amounts are visible to everyone on the tournament and registration pages before they register.</p></div>
         <div className="grid gap-3">{tierRows.map((tier,index)=><div key={tier.id||index} className="grid grid-cols-[1fr_130px_auto] items-end gap-2"><div><label className="l">Position / award</label><input className="input" value={tier.label} onChange={e=>setTierRows(prev=>prev.map((x,i)=>i===index?{...x,label:e.target.value}:x))}/></div><div><label className="l">Prize (₹)</label><input type="number" min="0" className="input" value={tier.amount} onChange={e=>setTierRows(prev=>prev.map((x,i)=>i===index?{...x,amount:e.target.value}:x))}/></div><button className="btn danger" type="button" onClick={()=>setTierRows(prev=>prev.filter((_,i)=>i!==index))}>Remove</button></div>)}</div>
         <div className="flex flex-wrap gap-2"><button className="btn secondary" type="button" onClick={()=>setTierRows(prev=>[...prev,{id:'',label:`Position ${prev.length+1}`,amount:'0',sort_order:prev.length+1}])}>Add prize position</button><button className="btn" disabled={busy} onClick={savePrizes}>Save public prize pool</button></div>
-        {prizeTiers.length>0&&<p className="text-xs text-muted">Existing saved positions: {prizeTiers.length}. If you remove a saved position, delete it in Supabase for now; this screen saves and updates configured positions.</p>}
+
       </div>
       <div className="card grid gap-4"><div><h2 className="text-xl font-black">Finalize winners & payments</h2><p className="mt-1 text-sm text-muted">Choose only the teams you want to reward. Set zero for teams receiving no prize. Awards can be published only after completion.</p></div>
         {tournamentStatus!=='completed'?<div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-3"><p className="text-sm text-amber-200">Tournament is not completed yet. Finish scoring, then mark it completed to unlock winner publication.</p><button className="btn mt-3" disabled={busy} onClick={setTournamentStatus}>Mark tournament completed</button></div>:<p className="text-sm text-emerald-300">Tournament completed. You can now publish verified winners and results.</p>}
