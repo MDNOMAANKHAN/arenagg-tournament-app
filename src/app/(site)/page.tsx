@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import GameShowcase from "@/components/GameShowcase";
+import ArenaMotionExperience from "@/components/ArenaMotionExperience";
 import { supabaseServer } from "@/lib/supabase/server";
 import TournamentCard from "@/components/TournamentCard";
 import type { PublicTournament } from "@/lib/format";
@@ -285,7 +286,9 @@ export default async function HomePage({ searchParams }: HomeProps) {
           <GameShowcase />
         </section>
 
-        {/* HOW IT WORKS */}
+        <ArenaMotionExperience />
+
+                {/* HOW IT WORKS */}
         <section className="relative mt-20">
 
           <div className="mb-8">
