@@ -34,10 +34,10 @@ export default function ArenaMotionExperience() {
           <h3 className="mt-5 text-xl font-black text-white sm:text-2xl">From discovery to match day.</h3>
           <p className="mt-2 max-w-lg text-sm leading-6 text-slate-400">A simple view of the steps players can take on ARENAGG.</p>
           <div className="arena-motion-chart" aria-label="Illustrative player journey: discover, review, register, track">
-            <i style={{ "--arena-bar": "38%" } as React.CSSProperties} />
-            <i style={{ "--arena-bar": "57%" } as React.CSSProperties} />
-            <i style={{ "--arena-bar": "76%" } as React.CSSProperties} />
-            <i style={{ "--arena-bar": "94%" } as React.CSSProperties} />
+            <i className="arena-motion-bar-one" />
+            <i className="arena-motion-bar-two" />
+            <i className="arena-motion-bar-three" />
+            <i className="arena-motion-bar-four" />
           </div>
           <div className="arena-motion-chart-labels"><span>DISCOVER</span><span>REVIEW</span><span>REGISTER</span><span>TRACK</span></div>
           <div className="arena-motion-notices" aria-label="Platform navigation shortcuts">
