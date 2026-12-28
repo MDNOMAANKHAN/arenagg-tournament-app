@@ -10,9 +10,9 @@ import type { PublicTournament } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Free Fire MAX, BGMI & Valorant Tournaments in India | ARENAGG",
+  title: "Esports Tournaments in India | ARENAGG",
   description:
-    "Find community esports tournaments in India for Free Fire MAX, BGMI and Valorant on ARENAGG. Compare event formats, schedules, team sizes, entry details and rules, then register and view published results.",
+    "Find Indian community esports tournaments for Free Fire MAX, BGMI and Valorant. Check schedules, team formats, rules and registration details.",
   keywords: [
     "Free Fire MAX tournaments India",
     "Free Fire MAX esports tournaments",
@@ -30,13 +30,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: "/",
-    title: "Free Fire MAX, BGMI & Valorant Tournaments in India | ARENAGG",
+    title: "Esports Tournaments in India | ARENAGG",
     description:
       "Discover Indian community esports tournaments for Free Fire MAX, BGMI and Valorant. Check event formats, schedules, registration details and published results on ARENAGG.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free Fire MAX, BGMI & Valorant Tournaments in India | ARENAGG",
+    title: "Esports Tournaments in India | ARENAGG",
     description:
       "Find community tournaments in India for Free Fire MAX, BGMI and Valorant. Compare event details, follow registration updates and view published results on ARENAGG.",
   },
@@ -88,7 +88,7 @@ const homepageFaqStructuredData = {
       "@type": "WebPage",
       "@id": "https://arenagg.live/#homepage",
       url: "https://arenagg.live/",
-      name: "Free Fire MAX, BGMI & Valorant Tournaments in India | ARENAGG",
+      name: "Esports Tournaments in India | ARENAGG",
       description: "Discover independent community esports tournaments in India for Free Fire MAX, BGMI and Valorant. Compare event formats, eligibility, schedules, registration details and published results.",
       inLanguage: "en-IN",
       dateModified: "2026-12-12",
